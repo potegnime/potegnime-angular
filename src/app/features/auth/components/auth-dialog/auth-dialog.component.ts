@@ -6,8 +6,9 @@ import { RegisterFormComponent } from '@features/auth/components/register-form/r
 import { ResetPasswordFormComponent } from '@features/auth/components/reset-password-form/reset-password-form.component';
 import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { fadeOutDialog } from '@shared/helpers/fade-out-dialog';
 
-/** Popup with the auth forms. Its animation is in styles.css (`.auth-dialog`). */
+/** Popup with the auth forms. Its animation is in styles.css (`.ui-dialog`). */
 @Component({
   selector: 'app-auth-dialog',
   imports: [
@@ -20,7 +21,7 @@ import { IconComponent } from '@shared/components/icon/icon.component';
   template: `
     <dialog
       #dialog
-      class="auth-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(27rem,calc(100vw-2rem))] rounded-3xl border border-line bg-raised p-6 text-ink shadow-2xl shadow-black/60 sm:p-8"
+      class="ui-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(27rem,calc(100vw-2rem))] rounded-3xl border border-line bg-raised p-6 text-ink shadow-2xl shadow-black/60 sm:p-8"
       aria-labelledby="auth-title"
       (cancel)="onCancel($event)"
       (close)="authDialog.closed()"
@@ -44,7 +45,7 @@ import { IconComponent } from '@shared/components/icon/icon.component';
       <button
         type="button"
         aria-label="Zapri"
-        class="absolute top-4 right-4 grid size-10 place-items-center rounded-full text-faint transition-colors hover:bg-white/8 hover:text-ink"
+        class="absolute top-4 right-4 grid size-10 place-items-center rounded-full text-faint transition-colors hover:bg-white/8"
         (click)="authDialog.close()"
       >
         <app-icon name="x" />
@@ -100,14 +101,8 @@ export class AuthDialogComponent {
     return clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom;
   }
 
-  /** Firefox and Safari can not animate a dialog that is already closed, so it closes after the animation */
   private async fadeOut(dialog: HTMLDialogElement): Promise<void> {
-    dialog.dataset['closing'] = '';
-    const transitions = dialog
-      .getAnimations({ subtree: true })
-      // Not the loading spinner, which never ends
-      .filter((animation) => animation instanceof CSSTransition);
-    await Promise.allSettled(transitions.map((transition) => transition.finished));
+    await fadeOutDialog(dialog);
     // It can be opened again in the meantime
     if (!this.authDialog.isOpen()) dialog.close();
   }

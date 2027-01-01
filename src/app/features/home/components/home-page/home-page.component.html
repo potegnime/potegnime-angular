@@ -1,4 +1,4 @@
-<app-home-header [featured]="popular()" />
+<app-home-header [featured]="popular()" [trending]="trending()" />
 @if (saved().length) {
   <app-movie-shelf heading="Moj seznam" [movies]="saved()" class="mb-20 block" />
 }

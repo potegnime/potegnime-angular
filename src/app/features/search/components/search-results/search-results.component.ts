@@ -1,22 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import {
+  Origin,
+  Resolution,
+  bestPick,
+  filterTorrents
+} from '@features/search/helpers/torrent-info';
 import { SearchService } from '@features/search/services/search/search.service';
 import { SearchResponse, Torrent } from '@features/search/models/torrent.interface';
-import { SortColumn, SortService } from '@features/search/services/sort/sort.service';
-import { TorrentFileDownloadService } from '@features/search/services/torrent-file-download/torrent-file-download.service';
-import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
-import { TorrentLogoPipe } from '@shared/pipes/torrent-logo.pipe';
-import { TorrentSourcePipe } from '@shared/pipes/torrent-source.pipe';
+import { SortService } from '@features/search/services/sort/sort.service';
+import { TorrentTableComponent } from '@features/search/components/torrent-table/torrent-table.component';
 import { SearchHelpComponent } from '@features/search/components/help/search-help.component';
 import { SearchBarSearchComponent } from '@features/search/components/search-bar-search/search-bar-search.component';
-import { ToastService } from '@core/services/toast/toast.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { IconComponent } from '@shared/components/icon/icon.component';
 import { plural } from '@shared/helpers/plural';
 import { ButtonDirective } from '@shared/ui/button.directive';
 
@@ -37,11 +37,7 @@ const LOADING: SearchState = { status: 'loading', torrents: [] };
   imports: [
     SearchBarSearchComponent,
     SearchHelpComponent,
-    LoadingSpinnerComponent,
-    TorrentLogoPipe,
-    TorrentSourcePipe,
-    DatePipe,
-    IconComponent,
+    TorrentTableComponent,
     PaginationComponent,
     ButtonDirective
   ],
@@ -52,8 +48,6 @@ export class SearchResultsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly searchService = inject(SearchService);
-  private readonly toastService = inject(ToastService);
-  private readonly torrentFileDownloadService = inject(TorrentFileDownloadService);
   private readonly sortService = inject(SortService);
 
   private readonly params = toSignal(this.route.queryParamMap, {
@@ -93,9 +87,21 @@ export class SearchResultsComponent {
     { initialValue: this.query() ? LOADING : IDLE }
   );
 
-  protected readonly torrents = computed(() =>
-    this.sortService.sort(this.search().torrents, this.sort())
+  private readonly filtered = computed(() =>
+    filterTorrents(this.search().torrents, {
+      quality: this.params().get('quality') as Resolution | null,
+      origin: this.params().get('origin') as Origin | null,
+      maxSize: Number(this.params().get('size')) || null
+    })
   );
+  protected readonly best = computed(() => bestPick(this.filtered(), this.query()));
+  protected readonly torrents = computed(() => {
+    const torrents = this.sortService.sort(this.filtered(), this.sort());
+    const best = this.best();
+    // Only the default order is ours to change
+    if (!best || this.sort() !== 'default') return torrents;
+    return [best, ...torrents.filter((torrent) => torrent !== best)];
+  });
   // All results arrive together, so paging and sorting do not need new requests
   protected readonly pageCount = computed(() => Math.ceil(this.torrents().length / PAGE_SIZE));
   protected readonly page = computed(() => {
@@ -105,120 +111,35 @@ export class SearchResultsComponent {
   protected readonly visibleTorrents = computed(() =>
     this.torrents().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE)
   );
-  protected readonly countLabel = computed(() => {
-    const count = this.torrents().length;
-    return `${count} ${plural(count, 'rezultat', 'rezultata', 'rezultati', 'rezultatov')}`;
-  });
+  protected readonly countLabel = computed(() => this.label(this.torrents().length));
+  protected readonly hiddenLabel = computed(
+    () => `Brez filtrov: ${this.label(this.search().torrents.length)}.`
+  );
 
-  // The row and not its link: several rows can have the same magnet link
-  protected readonly copied = signal<Torrent | null>(null);
-  protected readonly downloading = signal<Torrent | null>(null);
   protected readonly skeleton = Array.from({ length: 8 }, (_, i) => i);
-  protected readonly columns: { id: SortColumn; label: string; class: string }[] = [
-    { id: 'name', label: 'Datoteka', class: 'text-left' },
-    { id: 'size', label: 'Velikost', class: 'w-28 text-right' },
-    { id: 'seed', label: 'Seeds', class: 'w-24 text-right' },
-    { id: 'peer', label: 'Peers', class: 'w-24 text-right' }
-  ];
-
   protected retry(): void {
     this.attempt.update((attempt) => attempt + 1);
   }
 
-  protected ariaSort(column: SortColumn): 'ascending' | 'descending' | null {
-    if (this.sort() === `${column}-asc`) return 'ascending';
-    if (this.sort() === `${column}-desc`) return 'descending';
-    return null;
+  protected sortBy(sort: string): void {
+    this.setParams({ sort });
   }
 
-  protected sortBy(column: SortColumn): void {
-    // Names start at A, numbers start with the largest
-    const first = column === 'name' ? 'asc' : 'desc';
-    const second = first === 'asc' ? 'desc' : 'asc';
-    const direction = this.sort() === `${column}-${first}` ? second : first;
+  protected clearFilters(): void {
+    this.setParams({ quality: null, origin: null, size: null });
+  }
+
+  private setParams(queryParams: Record<string, string | null>): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { sort: `${column}-${direction}`, page: null },
+      queryParams: { ...queryParams, page: null },
       queryParamsHandling: 'merge',
       replaceUrl: true
     });
   }
 
-  protected sourceUrl(source: string): string | null {
-    switch (source) {
-      case 'thepiratebay':
-        return 'https://thepiratebay.org/';
-      case 'yts':
-        return 'https://yts.pw/';
-      case 'eztv':
-        return 'https://eztvx.to/';
-      case 'nyaa':
-        return 'https://nyaa.si/';
-      case 'limetorrents':
-        return 'https://www.limetorrents.fun/';
-      case 'torrentscsv':
-        return 'https://torrents-csv.com/';
-      default:
-        return null;
-    }
-  }
-
-  protected displaySePe(value: string | number): string {
-    const count = parseInt(String(value));
-    return isNaN(count) ? '?' : String(count);
-  }
-
-  /** More seeds means a faster and more reliable download. */
-  protected seedColor(value: string | number): string {
-    const count = parseInt(String(value));
-    if (isNaN(count)) return 'text-faint';
-    if (count === 0) return 'text-bad';
-    return count < 10 ? 'text-warn' : 'text-good';
-  }
-
-  /** Providers return dates in different formats, some of them not parsable */
-  protected toDate(value: string): Date | null {
-    const date = new Date(value);
-    return isNaN(date.getTime()) ? null : date;
-  }
-
-  protected async copy(torrent: Torrent): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(torrent.url);
-    } catch {
-      this.toastService.showError('Kopiranje magnet linka ni uspelo');
-      return;
-    }
-    this.copied.set(torrent);
-    setTimeout(() => {
-      if (this.copied() === torrent) this.copied.set(null);
-    }, 1500);
-  }
-
-  protected download(torrent: Torrent): void {
-    if (this.downloading()) return;
-    this.downloading.set(torrent);
-    this.torrentFileDownloadService
-      .downloadTorrentFile(torrent.url)
-      .pipe(finalize(() => this.downloading.set(null)))
-      .subscribe({
-        next: (blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${torrent.title}.torrent`;
-          a.click();
-          window.URL.revokeObjectURL(url);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.toastService.showError(
-            error.status === 429
-              ? 'Preveč prenosov naenkrat. Počakajte minuto ali se prijavite.'
-              : 'Prosimo uporabite magnet link',
-            'Prenos .torrent datoteke ni uspel'
-          );
-        }
-      });
+  private label(count: number): string {
+    return `${count} ${plural(count, 'rezultat', 'rezultata', 'rezultati', 'rezultatov')}`;
   }
 
   private flatten(response: SearchResponse): Torrent[] {

@@ -11,7 +11,7 @@ import { IconComponent } from '@shared/components/icon/icon.component';
     <ng-content />
     <button
       type="button"
-      class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-faint transition-colors hover:text-ink"
+      class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-faint"
       [attr.aria-label]="visible() ? 'Skrij geslo' : 'Pokaži geslo'"
       [attr.aria-pressed]="visible()"
       (mousedown)="$event.preventDefault()"

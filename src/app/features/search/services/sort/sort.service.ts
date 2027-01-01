@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 
+import { parseSize, words } from '@features/search/helpers/torrent-info';
 import { Torrent } from '@features/search/models/torrent.interface';
 
-export type SortColumn = 'name' | 'uploader' | 'date' | 'seed' | 'peer' | 'size';
+export type SortColumn = 'name' | 'date' | 'seed' | 'peer' | 'size';
 export type SortDirection = 'asc' | 'desc';
-
-const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
 
 @Injectable({
   providedIn: 'root'
@@ -19,9 +18,8 @@ export class SortService {
     const [column, direction] = sort.split('-') as [SortColumn, SortDirection];
     const sign = direction === 'desc' ? -1 : 1;
 
-    if (column === 'name' || column === 'uploader') {
-      const key = column === 'name' ? 'title' : 'source';
-      return torrents.toSorted((a, b) => sign * a[key].localeCompare(b[key], 'sl'));
+    if (column === 'name') {
+      return torrents.toSorted((a, b) => sign * a.title.localeCompare(b.title, 'sl'));
     }
 
     const value = this.numericValue(column);
@@ -35,9 +33,9 @@ export class SortService {
 
   /** Default order: titles with all searched words first, then the ones with more seeds */
   public rank(torrents: Torrent[], query: string): Torrent[] {
-    const searched = this.words(query);
+    const searched = words(query);
     const ranked = torrents.map((torrent) => {
-      const title = new Set(this.words(torrent.title));
+      const title = new Set(words(torrent.title));
       return {
         torrent,
         matches: searched.every((word) => title.has(word)),
@@ -49,25 +47,6 @@ export class SortService {
       .map(({ torrent }) => torrent);
   }
 
-  /** "1.4 GB" and "1.4 GiB" to bytes, NaN when unknown */
-  public parseSize(size: string | undefined): number {
-    const match = /^([\d.,]+)\s*([KMGTP]?)i?B/i.exec(size ?? '');
-    if (!match) return NaN;
-    return (
-      parseFloat(match[1].replaceAll(',', '')) * 1024 ** UNITS.indexOf(`${match[2].toUpperCase()}B`)
-    );
-  }
-
-  private words(text: string): string[] {
-    return (
-      text
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f'’]/g, '')
-        .match(/[\p{L}\p{N}]+/gu) ?? []
-    );
-  }
-
   private numericValue(column: string): ((torrent: Torrent) => number) | null {
     switch (column) {
       case 'date':
@@ -77,7 +56,7 @@ export class SortService {
       case 'peer':
         return (torrent) => parseInt(String(torrent.peers));
       case 'size':
-        return (torrent) => this.parseSize(torrent.size);
+        return (torrent) => parseSize(torrent.size);
       default:
         return null;
     }

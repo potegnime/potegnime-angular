@@ -33,11 +33,15 @@
     }
 
     @case ('ready') {
-      @if (torrents().length === 0) {
+      @if (search().torrents.length === 0) {
         <h2 class="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
           Ni rezultatov za »{{ query() }}«
         </h2>
         <p class="mt-2 max-w-prose text-soft">Poskusite z angleškim naslovom, krajšim izrazom ali izberite drug vir.</p>
+      } @else if (torrents().length === 0) {
+        <h2 class="text-2xl font-semibold tracking-tight">Noben rezultat ne ustreza filtrom</h2>
+        <p class="mt-2 text-soft">{{ hiddenLabel() }}</p>
+        <button type="button" uiButton="secondary" class="mt-5" (click)="clearFilters()">Počisti filtre</button>
       } @else {
         <p class="mb-2 wrap-anywhere text-soft">
           {{ countLabel() }} za »{{ query() }}«
@@ -45,112 +49,12 @@
             <span class="whitespace-nowrap text-faint"> · stran {{ page() }} od {{ pageCount() }}</span>
           }
         </p>
-        <table class="w-full table-fixed border-collapse max-lg:block">
-          <thead class="max-lg:sr-only">
-            <tr class="border-b border-line">
-              @for (column of columns; track column.id) {
-                <th
-                  scope="col"
-                  class="py-3 text-sm font-medium"
-                  [class]="column.class"
-                  [attr.aria-sort]="ariaSort(column.id)"
-                >
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded transition-colors"
-                    [class]="ariaSort(column.id) ? 'text-ink' : 'text-faint hover:text-ink'"
-                    (click)="sortBy(column.id)"
-                  >
-                    {{ column.label }}
-                    @if (ariaSort(column.id); as direction) {
-                      <app-icon [name]="direction === 'ascending' ? 'arrow-up' : 'arrow-down'" class="size-3.5" />
-                    }
-                  </button>
-                </th>
-              }
-              <th scope="col" class="w-60"><span class="sr-only">Prenos</span></th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-line max-lg:block">
-            @for (torrent of visibleTorrents(); track torrent) {
-              <tr class="group/row relative max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:py-4">
-                <!-- The highlight is wider than the row, so the text does not touch its edge -->
-                <td
-                  class="py-4 pr-6 before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-xl before:bg-white/5 before:opacity-0 before:transition-opacity before:duration-200 group-hover/row:before:opacity-100 max-lg:w-full max-lg:p-0"
-                >
-                  <p class="line-clamp-2 leading-snug font-medium wrap-anywhere" [title]="torrent.title">
-                    {{ torrent.title }}
-                  </p>
-                  <p class="mt-1 text-sm text-faint">
-                    @if (torrent.source | torrentLogo; as logo) {
-                      <img
-                        [src]="logo"
-                        alt=""
-                        width="16"
-                        height="16"
-                        class="mr-1.5 inline-block size-4 align-[-0.1875rem]"
-                      />
-                    }
-                    @if (sourceUrl(torrent.source); as url) {
-                      <a [href]="url" target="_blank" rel="noopener" class="transition-colors hover:text-ink">{{
-                        torrent.source | torrentSource
-                      }}</a>
-                    } @else {
-                      {{ torrent.source | torrentSource }}
-                    }
-                    @if (toDate(torrent.time); as date) {
-                      <span> · {{ date | date: 'd. M. y' }}</span>
-                    }
-                  </p>
-                </td>
-                <td class="text-right text-soft tabular-nums max-lg:mt-2 max-lg:mr-4 max-lg:text-sm">
-                  {{ torrent.size }}
-                </td>
-                <td
-                  class="text-right font-medium tabular-nums max-lg:mt-2 max-lg:mr-4 max-lg:text-sm"
-                  [class]="seedColor(torrent.seeds)"
-                >
-                  {{ displaySePe(torrent.seeds) }}<span class="lg:hidden"> seeds</span>
-                </td>
-                <td class="text-right text-soft tabular-nums max-lg:mt-2 max-lg:text-sm">
-                  {{ displaySePe(torrent.peers) }}<span class="lg:hidden"> peers</span>
-                </td>
-                <td class="max-lg:mt-3 max-lg:w-full">
-                  <div class="flex justify-end gap-1 max-lg:justify-start">
-                    <button
-                      type="button"
-                      uiButton="quiet"
-                      class="h-9! gap-1.5! rounded-lg! px-2.5! text-sm! max-lg:bg-white/8"
-                      title="Kopiraj magnet link"
-                      (click)="copy(torrent)"
-                    >
-                      @if (copied() === torrent) {
-                        <app-icon name="check" class="size-4.5 text-good" />Kopirano
-                      } @else {
-                        <app-icon name="magnet" class="size-4.5" />Magnet
-                      }
-                    </button>
-                    <button
-                      type="button"
-                      uiButton="secondary"
-                      class="h-9! gap-1.5! rounded-lg! px-3! text-sm!"
-                      title="Prenesi .torrent datoteko"
-                      [attr.aria-busy]="downloading() === torrent"
-                      (click)="download(torrent)"
-                    >
-                      @if (downloading() === torrent) {
-                        <app-loading-spinner />
-                      } @else {
-                        <app-icon name="download" class="size-4.5" />
-                      }
-                      Potegni me
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-torrent-table
+          [torrents]="visibleTorrents()"
+          [best]="best()"
+          [sort]="sort()"
+          (sortChange)="sortBy($event)"
+        />
         <app-pagination class="mt-8 block" [page]="page()" [pageCount]="pageCount()" />
       }
     }

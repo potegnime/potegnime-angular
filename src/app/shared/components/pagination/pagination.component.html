@@ -8,7 +8,7 @@
         rel="prev"
         aria-label="Prejšnja stran"
         [class]="step"
-        class="text-soft hover:bg-white/8 hover:text-ink"
+        class="text-soft hover:bg-white/8"
       >
         <app-icon name="caret-left" class="size-4" /><span class="max-sm:hidden">Nazaj</span>
       </a>
@@ -24,7 +24,7 @@
           [attr.aria-label]="'Stran ' + item"
           [attr.aria-current]="item === page() ? 'page' : null"
           [class]="step"
-          class="text-soft not-aria-[current=page]:hover:bg-white/8 not-aria-[current=page]:hover:text-ink aria-[current=page]:bg-white aria-[current=page]:text-ground"
+          class="text-soft not-aria-[current=page]:hover:bg-white/8 aria-[current=page]:bg-white aria-[current=page]:text-ground"
           >{{ item }}</a
         >
       }
@@ -37,7 +37,7 @@
         rel="next"
         aria-label="Naslednja stran"
         [class]="step"
-        class="text-soft hover:bg-white/8 hover:text-ink"
+        class="text-soft hover:bg-white/8"
       >
         <span class="max-sm:hidden">Naprej</span><app-icon name="caret-right" class="size-4" />
       </a>

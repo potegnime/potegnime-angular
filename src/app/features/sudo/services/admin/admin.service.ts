@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { UserSearchModel } from '@features/sudo/models/user-search.interface';
 import { UpdateRoleDto } from '@features/user/models/update-role.interface';
-import { UploaderRequestDto } from '@features/user/models/uploader-request.interface';
 
 @Injectable({
   providedIn: 'root' // TODO - make lazy loaded
@@ -23,9 +22,5 @@ export class AdminService extends BaseHttpService {
 
   public updateRole(updateRoleDto: UpdateRoleDto): Observable<any> {
     return this.postJson<UpdateRoleDto, any>(`admin/updateRole`, updateRoleDto);
-  }
-
-  public uploaderRequest(uploaderRequestDto: UploaderRequestDto): Observable<any[]> {
-    return this.postJson<UploaderRequestDto, any[]>(`admin/uploaderRequest`, uploaderRequestDto);
   }
 }

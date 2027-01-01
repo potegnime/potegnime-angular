@@ -4,23 +4,34 @@
   <fieldset
     class="-mx-4 flex min-w-0 scrollbar-none gap-1 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:max-w-full lg:px-0"
   >
-    <legend class="sr-only">Vir</legend>
+    <legend class="sr-only">Viri</legend>
+    <label
+      class="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] font-medium text-soft transition-colors not-has-checked:hover:bg-white/8 has-checked:bg-white has-checked:text-ground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+    >
+      <!-- Stays checked until a source is chosen, there is nothing to turn off -->
+      <input
+        #all
+        type="checkbox"
+        class="sr-only"
+        [checked]="!sources().length"
+        (change)="all.checked = true; setSources([])"
+      />
+      Vsi viri
+    </label>
     @for (provider of providers(); track provider) {
       <label
-        class="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] font-medium text-soft transition-colors hover:text-ink not-has-checked:hover:bg-white/8 has-checked:bg-white has-checked:text-ground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+        class="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] font-medium text-soft transition-colors not-has-checked:hover:bg-white/8 has-checked:bg-white has-checked:text-ground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
       >
         <input
-          type="radio"
-          name="source"
+          type="checkbox"
           class="sr-only"
-          [value]="provider"
-          [checked]="provider === source()"
-          (change)="setSource(provider)"
+          [checked]="sources().includes(provider)"
+          (change)="toggleSource(provider)"
         />
         @if (provider | torrentLogo; as logo) {
           <img [src]="logo" alt="" width="18" height="18" class="size-4.5" />
         }
-        {{ provider === 'All' ? 'Vsi viri' : (provider.toLowerCase() | torrentSource) }}
+        {{ provider.toLowerCase() | torrentSource }}
       </label>
     }
   </fieldset>
@@ -60,6 +71,26 @@
           name="squares"
           class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2"
           [class]="category() === 'All' ? 'text-soft' : 'text-accent'"
+        />
+      </div>
+    }
+    @for (filter of filters(); track filter.param) {
+      <div class="relative">
+        <select
+          uiSelect
+          class="rounded-full! bg-white/8! pl-10! hover:bg-white/14!"
+          [class]="filter.value ? 'border-white/40!' : 'border-transparent!'"
+          [attr.aria-label]="filter.label"
+          (change)="setFilter(filter.param, $any($event.target).value)"
+        >
+          @for (option of filter.options; track option.value) {
+            <option [value]="option.value" [selected]="option.value === filter.value">{{ option.label }}</option>
+          }
+        </select>
+        <app-icon
+          [name]="filter.icon"
+          class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2"
+          [class]="filter.value ? 'text-ink' : 'text-soft'"
         />
       </div>
     }

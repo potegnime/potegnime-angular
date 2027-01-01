@@ -88,14 +88,14 @@ export class WatchlistPageComponent {
     { initialValue: { status: 'idle', results: [] } as SearchState }
   );
 
-  /** For evenings without an idea: torrents of a random title from the list */
+  /** For evenings without an idea: a random title from the list */
   protected pickRandom(): void {
     const todo = this.watchlist.todo();
     // Titles that are not out yet rarely have torrents
     const released = todo.filter((item) => !isUpcoming(item.releaseDate));
     const items = released.length ? released : todo;
-    const { title } = items[Math.floor(Math.random() * items.length)];
-    this.router.navigate(['/search'], { queryParams: { q: title } });
+    const { type, id } = items[Math.floor(Math.random() * items.length)];
+    this.router.navigate(['/', type, id]);
   }
 
   private sorted(items: WatchlistItem[]): WatchlistItem[] {

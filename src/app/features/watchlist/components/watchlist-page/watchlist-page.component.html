@@ -19,7 +19,7 @@
     <button
       type="button"
       aria-label="Počisti iskanje"
-      class="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-faint transition-colors hover:text-ink"
+      class="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-faint"
       (click)="query.set('')"
     >
       <app-icon name="x" />
@@ -60,7 +60,7 @@
             uiButton="secondary"
             class="h-10! rounded-full! px-4! text-sm! transition-[opacity,visibility,background-color]! duration-200! max-sm:order-last max-sm:w-10! max-sm:px-0!"
             [class]="tab() === 'todo' ? '' : 'invisible opacity-0'"
-            title="Poišči torrente za naključen naslov s seznama"
+            title="Odpri naključen naslov s seznama"
             (click)="pickRandom()"
           >
             <app-icon name="shuffle" class="size-4.5" /><span class="max-sm:sr-only">Izberi namesto mene</span>

@@ -58,6 +58,20 @@ export const routes: Routes = [
     canActivate: [publicGuard]
   },
 
+  // Title module
+  {
+    path: 'movie',
+    loadChildren: () => import('@features/title/title.routes').then((m) => m.TITLE_ROUTES),
+    data: { type: 'movie' },
+    canActivate: [publicGuard]
+  },
+  {
+    path: 'tv',
+    loadChildren: () => import('@features/title/title.routes').then((m) => m.TITLE_ROUTES),
+    data: { type: 'tv' },
+    canActivate: [publicGuard]
+  },
+
   // Sudo module - guards defined in the module
   { path: '', loadChildren: () => import('@features/sudo/sudo.routes').then((m) => m.SUDO_ROUTES) },
 

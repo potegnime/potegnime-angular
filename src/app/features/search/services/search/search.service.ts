@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { SearchRequestDto } from '@features/search/models/search-request.interface';
 import { SearchResponse } from '@features/search/models/torrent.interface';
 import { TorrentCategories } from '@features/search/models/torrent-categories.interface';
+import { SourcesStatus } from '@features/search/models/sources-status.interface';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { ApiType } from '@core/enums/api-type.enum';
 
@@ -25,6 +26,11 @@ export class SearchService extends BaseHttpService {
     }
 
     return this.getJson<SearchResponse>(url);
+  }
+
+  /** Which sources work, from the regular checks of the scraper */
+  public getStatus(): Observable<SourcesStatus> {
+    return this.getJson<SourcesStatus>('status');
   }
 
   public getCategories(): Observable<TorrentCategories> {

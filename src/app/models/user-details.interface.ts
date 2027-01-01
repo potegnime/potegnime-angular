@@ -2,9 +2,8 @@ export interface UserDetails {
   username: string;
   email: string;
   joined: string;
-  role: 'user' | 'uploader' | 'admin';
+  role: 'user' | 'admin';
   hasPfp?: boolean;
   bio?: string | null;
   country?: string | null;
-  // uploaderRequestStatus?: string;
 }

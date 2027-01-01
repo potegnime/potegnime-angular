@@ -176,8 +176,8 @@
   }
 }
 
-/* Login popup. Open state, then how it appears and how it goes away ([data-closing], set by AuthDialogComponent) */
-.auth-dialog {
+/* Popup. Open state, then how it appears and how it goes away ([data-closing], set by fadeOutDialog) */
+.ui-dialog {
   overscroll-behavior: contain;
   transition:
     opacity 300ms var(--ease-out),

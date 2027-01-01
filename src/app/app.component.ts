@@ -49,7 +49,11 @@ export class AppComponent {
   constructor() {
     // Only pages with posters are lit
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      if (!['/', '/explore', '/search', '/watchlist'].includes(this.path() ?? ''))
+      const path = this.path() ?? '';
+      if (
+        !['/', '/explore', '/search', '/watchlist'].includes(path) &&
+        !/^\/(movie|tv)\//.test(path)
+      )
         this.ambientService.clear();
     });
 

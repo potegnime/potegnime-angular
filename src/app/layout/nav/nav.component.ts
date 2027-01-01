@@ -31,7 +31,7 @@ export class NavComponent {
   });
 
   protected readonly menuItem =
-    'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[0.9375rem] font-medium text-soft transition-colors hover:bg-white/8 hover:text-ink';
+    'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[0.9375rem] font-medium text-soft transition-colors hover:bg-white/8';
   protected readonly tabItem =
     'flex flex-col items-center gap-1 pt-2.5 pb-2 text-xs font-medium transition-colors not-[.text-ink]:text-faint';
 

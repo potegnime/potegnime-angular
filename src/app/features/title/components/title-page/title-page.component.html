@@ -1,0 +1,200 @@
+@switch (state().status) {
+  @case ('loading') {
+    <div class="flex animate-pulse gap-5 pt-6 sm:gap-10 sm:pt-10" role="status" aria-label="Nalaganje">
+      <div class="aspect-2/3 w-28 shrink-0 self-start rounded-xl bg-white/8 sm:w-60"></div>
+      <div class="flex-1">
+        <div class="h-10 w-3/4 rounded-lg bg-white/8 sm:h-14"></div>
+        <div class="mt-4 h-4 w-1/2 rounded bg-white/8"></div>
+        <div class="mt-8 hidden h-28 max-w-prose rounded-lg bg-white/8 sm:block"></div>
+      </div>
+    </div>
+  }
+  @case ('missing') {
+    <h1 class="pt-10 text-3xl font-semibold tracking-tight">Tega naslova ne najdemo</h1>
+    <a uiButton="secondary" routerLink="/explore" class="mt-6">Razišči</a>
+  }
+  @case ('error') {
+    <h1 class="pt-10 text-3xl font-semibold tracking-tight">Naslova ni bilo mogoče naložiti</h1>
+    <button type="button" uiButton="secondary" class="mt-6" (click)="retryTitle()">Poskusi znova</button>
+  }
+}
+
+@if (title(); as title) {
+  <article
+    class="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-5 pt-6 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-x-10 sm:pt-10"
+  >
+    <div
+      class="aspect-2/3 self-start overflow-hidden rounded-xl bg-raised shadow-lg ring-1 shadow-black/30 ring-white/10 sm:row-span-2"
+    >
+      @if (title.imageUrl; as path) {
+        <img
+          [src]="image(path, 'w342')"
+          [srcset]="image(path, 'w342') + ' 1x, ' + image(path, 'w500') + ' 2x'"
+          alt=""
+          width="342"
+          height="513"
+          class="size-full object-cover"
+        />
+      } @else {
+        <div class="grid size-full place-items-center text-faint"><app-icon name="film" class="size-10" /></div>
+      }
+    </div>
+
+    <div class="self-center sm:self-end">
+      <h1 class="text-2xl font-semibold tracking-[-0.03em] text-balance wrap-anywhere sm:text-5xl">
+        {{ title.title }}
+      </h1>
+      <p class="mt-3 text-sm text-soft sm:text-base">{{ meta() }}</p>
+      @if (rating(); as rating) {
+        <p class="mt-1 text-sm text-soft sm:text-base">
+          Ocena <span class="font-semibold text-ink tabular-nums">{{ rating }}</span><span class="text-faint">
+            / 10</span
+          >
+        </p>
+      }
+    </div>
+
+    <div
+      class="col-span-full mt-6 flex flex-col gap-x-10 gap-y-6 sm:col-span-1 sm:col-start-2 sm:mt-5 lg:flex-row lg:items-start"
+    >
+      <div class="min-w-0 flex-1">
+        @if (title.description) {
+          <p class="mb-6 max-w-prose leading-relaxed text-soft">{{ title.description }}</p>
+        }
+        <button type="button" uiButton="secondary" [attr.aria-pressed]="isSaved()" (click)="watchlist.toggle(title)">
+          <app-icon [name]="isSaved() ? 'bookmark-fill' : 'bookmark'" />
+          {{ isSaved() ? 'Na seznamu' : 'Shrani na seznam' }}
+        </button>
+      </div>
+      @if (title.trailerUrl; as url) {
+        <app-trailer
+          [url]="url"
+          [heading]="title.title"
+          [backdrop]="title.backdropUrl"
+          class="block w-full shrink-0 sm:max-w-88"
+        />
+      }
+    </div>
+  </article>
+
+  <section class="mt-14" aria-labelledby="torrents">
+    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-3">
+      <h2 id="torrents" class="mr-auto text-2xl font-semibold tracking-tight sm:text-3xl">Torrenti</h2>
+      @if (season(); as current) {
+        <select
+          uiSelect
+          class="rounded-full! border-transparent! bg-white/8! hover:bg-white/14!"
+          aria-label="Sezona"
+          (change)="setSeason($any($event.target).value)"
+        >
+          @for (number of title.seasons; track number) {
+            <option [value]="number" [selected]="number === current">{{ number }}. sezona</option>
+          }
+        </select>
+        <select
+          uiSelect
+          class="max-w-60 rounded-full! border-transparent! bg-white/8! hover:bg-white/14!"
+          aria-label="Epizoda"
+          (change)="setEpisode($any($event.target).value)"
+        >
+          <option value="" [selected]="!episode()">Cela sezona</option>
+          @for (item of airedEpisodes(); track item.number) {
+            <option [value]="item.number" [selected]="item.number === episode()">
+              {{ item.number }}. {{ item.title }}
+            </option>
+          }
+        </select>
+      }
+    </div>
+
+    <div aria-live="polite">
+      @switch (search().status) {
+        @case ('loading') {
+          <p class="sr-only">Iščemo torrente …</p>
+          <div class="divide-y divide-line" aria-hidden="true">
+            @for (row of skeleton; track row) {
+              <div class="animate-pulse py-5">
+                <div class="h-4 w-3/5 rounded bg-white/8"></div>
+                <div class="mt-3 h-3 w-32 rounded bg-white/8"></div>
+              </div>
+            }
+          </div>
+        }
+        @case ('error') {
+          <p class="text-soft">{{ search().message }}</p>
+          <button type="button" uiButton="secondary" class="mt-4" (click)="retryTorrents()">Poskusi znova</button>
+        }
+        @case ('ready') {
+          @if (torrents().length) {
+            <app-torrent-table
+              [torrents]="torrents()"
+              [best]="best()"
+              [sort]="sort()"
+              (sortChange)="sort.set($event)"
+            />
+          } @else {
+            <p class="text-soft">
+              {{ episode() ? 'Za to epizodo ni torrentov. Poskusite s celo sezono.' : 'Zaenkrat ni torrentov.' }}
+            </p>
+          }
+          <a uiButton="secondary" routerLink="/search" [queryParams]="{ q: query() }" class="mt-6">
+            <app-icon name="search" class="size-4.5" />Vsi rezultati in filtri
+          </a>
+        }
+        @default {
+          @if (isUpcoming()) {
+            <p class="text-soft">Izide {{ formatDate(title.releaseDate!) }}.</p>
+          }
+        }
+      }
+    </div>
+
+    @if (!isUpcoming()) {
+      <p class="mt-8 text-[0.9375rem] text-soft">
+        Slovenski podnapisi:
+        @for (site of subtitles(); track site.url; let last = $last) {
+          <a
+            [href]="site.url"
+            target="_blank"
+            rel="noopener"
+            class="font-medium text-ink underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+            >{{ site.label }}</a>{{ last ? '' : ', ' }}
+        }
+      </p>
+    }
+  </section>
+
+  @if (title.cast.length) {
+    <section class="mt-16" aria-labelledby="cast">
+      <h2 id="cast" class="text-2xl font-semibold tracking-tight sm:text-3xl">Igrajo</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+        @for (person of title.cast; track $index) {
+          <li class="flex min-w-0 items-center gap-3">
+            @if (person.imageUrl; as path) {
+              <img
+                [src]="image(path, 'w185')"
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+                class="size-12 shrink-0 rounded-full bg-raised object-cover"
+              />
+            } @else {
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white/8 text-faint"
+                ><app-icon name="user"
+              /></span>
+            }
+            <span class="min-w-0">
+              <span class="block truncate font-medium">{{ person.name }}</span>
+              <span class="block truncate text-sm text-faint">{{ person.character }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (title.similar.length) {
+    <app-movie-shelf class="mt-16 block" heading="Podobno" [movies]="title.similar" [link]="false" />
+  }
+}

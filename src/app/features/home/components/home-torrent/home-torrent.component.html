@@ -13,7 +13,7 @@
         <a
           routerLink="/explore"
           [queryParams]="{ s: 'topRated' }"
-          class="text-sm font-medium text-soft transition-colors hover:text-ink"
+          class="text-sm font-medium text-soft"
           aria-label="Ogled vseh: Najbolj ocenjeno"
           >Ogled vseh</a
         >
@@ -22,8 +22,7 @@
         @for (movie of topRated().slice(0, 9); track movie.title; let i = $index) {
           <li class="group/row relative" (mouseenter)="light(movie)">
             <a
-              routerLink="/search"
-              [queryParams]="{ q: movie.title }"
+              [routerLink]="['/', movie.type, movie.id]"
               class="group -mx-3 flex items-center gap-4 rounded-2xl p-3 pr-14 transition-colors group-hover/row:bg-white/6"
               (focus)="light(movie)"
             >

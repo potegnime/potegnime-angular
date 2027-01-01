@@ -1,6 +1,6 @@
 # potegni.me frontend
 
-Website of potegni.me: torrent search, explore pages and a watchlist. To learn more about the project, visit [GitHub organization](https://github.com/potegnime)
+Website of potegni.me: torrent search, a page for every movie and series, explore pages and a watchlist. To learn more about the project, visit [GitHub organization](https://github.com/potegnime)
 
 ![Home page of potegni.me](https://raw.githubusercontent.com/potegnime/.github/main/images/home.jpg)
 
@@ -14,13 +14,13 @@ Website of potegni.me: torrent search, explore pages and a watchlist. To learn m
 
 Search, downloads and explore work without an account. Login and registration are a popup over the current page (`AuthDialogService`). Only the watchlist, profiles, settings and admin pages need a login.
 
-| Folder in `src/app` | Contents |
-| --- | --- |
-| `core` | Guards, interceptor, app-wide services |
-| `features` | One folder per page or area: `home`, `search`, `recommend` (explore), `watchlist`, `auth`, `user`, `sudo` (settings and admin), `about` |
-| `layout` | Header, navigation, footer |
-| `shared` | Components, directives and helpers used by several features |
-| `models` | Types of API responses |
+| Folder in `src/app` | Contents                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core`              | Guards, interceptor, app-wide services                                                                                                                             |
+| `features`          | One folder per page or area: `home`, `search`, `recommend` (explore), `title` (movie or series), `watchlist`, `auth`, `user`, `sudo` (settings and admin), `about` |
+| `layout`            | Header, navigation, footer                                                                                                                                         |
+| `shared`            | Components, directives and helpers used by several features                                                                                                        |
+| `models`            | Types of API responses                                                                                                                                             |
 
 ## Development
 

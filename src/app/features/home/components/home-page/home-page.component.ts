@@ -24,6 +24,7 @@ export class HomePageComponent {
   protected readonly popular = signal<TmdbMovieResponse[]>([]);
   protected readonly topRated = signal<TmdbMovieResponse[]>([]);
   protected readonly nowPlaying = signal<TmdbMovieResponse[]>([]);
+  protected readonly trending = signal<TmdbMovieResponse[]>([]);
 
   constructor() {
     this.load();
@@ -32,12 +33,13 @@ export class HomePageComponent {
   protected load(): void {
     this.state.set('loading');
     this.exploreService
-      .explore(['now_playing', 'popular', 'top_rated'], 'en-US', 1, 'US')
+      .explore(['now_playing', 'popular', 'top_rated', 'trending_tv'], 'en-US', 1, 'US')
       .subscribe({
         next: (sections) => {
           this.popular.set(sections.popular ?? []);
           this.topRated.set(sections.top_rated ?? []);
           this.nowPlaying.set(sections.now_playing ?? []);
+          this.trending.set(sections.trending_tv ?? []);
           this.ambient.show(sections.popular?.[0]?.imageUrl);
           this.state.set('ready');
         },

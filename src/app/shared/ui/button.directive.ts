@@ -8,7 +8,7 @@ const BASE =
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-bright',
   secondary: 'bg-white/8 text-ink hover:bg-white/14',
-  quiet: 'text-soft hover:bg-white/8 hover:text-ink',
+  quiet: 'text-soft hover:bg-white/8',
   danger: 'bg-bad/12 text-bad hover:bg-bad/20',
   light: 'bg-white text-ground hover:bg-white/90'
 };

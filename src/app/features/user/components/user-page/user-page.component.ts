@@ -37,16 +37,9 @@ export class UserPageComponent {
       ? this.userService.buildPfpUrl(user.username)
       : APP_CONSTANTS.DEFAULT_PFP_PATH;
   });
-  protected readonly role = computed(() => {
-    switch (this.user()?.role) {
-      case 'admin':
-        return 'Administrator';
-      case 'uploader':
-        return 'Nalagalec';
-      default:
-        return 'Uporabnik';
-    }
-  });
+  protected readonly role = computed(() =>
+    this.user()?.role === 'admin' ? 'Administrator' : 'Uporabnik'
+  );
 
   protected readonly country = computed(() => {
     const code = this.user()?.country;

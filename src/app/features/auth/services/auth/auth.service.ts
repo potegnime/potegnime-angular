@@ -4,7 +4,6 @@ import { catchError, Observable, map, switchMap, tap, throwError } from 'rxjs';
 
 import { AdminGuard } from '@core/guards/admin.guard';
 import { AuthGuard } from '@core/guards/auth.guard';
-import { UploaderGuard } from '@core/guards/uploader.guard';
 import { TokenService } from '@core/services/token/token.service';
 import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
@@ -87,7 +86,7 @@ export class AuthService extends BaseHttpService {
   }
 
   private isProtectedPage(): boolean {
-    const guards: unknown[] = [AuthGuard, AdminGuard, UploaderGuard];
+    const guards: unknown[] = [AuthGuard, AdminGuard];
     let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
     for (; route; route = route.firstChild) {
       if (route.routeConfig?.canActivate?.some((guard) => guards.includes(guard))) return true;

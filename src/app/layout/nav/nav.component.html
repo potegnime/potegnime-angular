@@ -4,7 +4,7 @@
       routerLink="/explore"
       [queryParams]="{ s: link.section }"
       [attr.aria-current]="link.active ? 'page' : null"
-      class="rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors hover:text-ink"
+      class="rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap"
       [class]="link.active ? 'text-ink' : 'text-soft'"
     >
       {{ link.label }}
@@ -14,7 +14,7 @@
     <a
       routerLink="/watchlist"
       [attr.aria-current]="isWatchlist() ? 'page' : null"
-      class="rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors hover:text-ink"
+      class="rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap"
       [class]="isWatchlist() ? 'text-ink' : 'text-soft'"
     >
       Moj seznam
@@ -68,14 +68,9 @@
         />
         <span class="min-w-0">
           <span class="block truncate leading-5 font-semibold">{{ user.username }}</span>
-          <span class="block text-sm leading-5 text-faint transition-colors group-hover/profile:text-ink"
-            >Moj profil</span
-          >
+          <span class="block text-sm leading-5 text-faint">Moj profil</span>
         </span>
       </a>
-      @if (user.role === 'admin' || user.role === 'uploader') {
-        <a routerLink="/create" [class]="menuItem"><app-icon name="upload" />Ustvari torrent</a>
-      }
       @if (user.role === 'admin') {
         <a routerLink="/admin" [class]="menuItem"><app-icon name="sliders" />Administracija</a>
       }
@@ -85,12 +80,10 @@
       </button>
       <!-- Stands in for the footer on small screens -->
       <div class="flex flex-wrap gap-x-4 gap-y-2 px-3 pt-3 pb-2 text-sm text-faint md:hidden">
-        <a routerLink="/about" class="transition-colors hover:text-ink">O potegni.me</a>
-        <a routerLink="/donate" class="transition-colors hover:text-ink">Donacije</a>
-        <a routerLink="/terms" class="transition-colors hover:text-ink">Pravila in pogoji</a>
-        <a href="https://github.com/potegnime" target="_blank" rel="noopener" class="transition-colors hover:text-ink"
-          >GitHub</a
-        >
+        <a routerLink="/about">O potegni.me</a>
+        <a routerLink="/donate">Donacije</a>
+        <a routerLink="/terms">Pravila in pogoji</a>
+        <a href="https://github.com/potegnime" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   } @else {

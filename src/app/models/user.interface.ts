@@ -1,7 +1,7 @@
 export interface UserModel {
   username: string;
   email: string;
-  role: 'user' | 'uploader' | 'admin';
+  role: 'user' | 'admin';
   hasPfp: boolean;
   joined: string;
   bio: string | null;

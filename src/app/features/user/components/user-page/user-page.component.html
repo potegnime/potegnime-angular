@@ -37,9 +37,7 @@
       <p class="mt-2 leading-relaxed wrap-anywhere whitespace-pre-line text-soft">{{ user.bio }}</p>
     </section>
   } @else if (isMyPage()) {
-    <a routerLink="/settings" class="mt-10 inline-block text-soft underline underline-offset-4 hover:text-ink"
-      >Dodajte opis profila</a
-    >
+    <a routerLink="/settings" class="mt-10 inline-block text-soft underline underline-offset-4">Dodajte opis profila</a>
   }
 } @else {
   <div class="flex animate-pulse items-center gap-10 pt-10" role="status" aria-label="Nalaganje">

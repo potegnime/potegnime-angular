@@ -7,16 +7,10 @@
       [routerLink]="link.url"
       routerLinkActive="text-ink border-accent"
       ariaCurrentWhenActive="page"
-      class="-mb-px shrink-0 border-b-2 py-3 font-medium transition-colors not-[.border-accent]:border-transparent not-[.text-ink]:text-soft hover:text-ink"
+      class="-mb-px shrink-0 border-b-2 py-3 font-medium transition-colors not-[.border-accent]:border-transparent not-[.text-ink]:text-soft"
     >
       {{ link.label }}
     </a>
   }
-  <button
-    type="button"
-    class="ml-auto shrink-0 font-medium text-bad transition-opacity hover:opacity-80"
-    (click)="logout()"
-  >
-    Odjava
-  </button>
+  <button type="button" class="ml-auto shrink-0 font-medium text-bad" (click)="logout()">Odjava</button>
 </nav>

@@ -20,7 +20,7 @@ let nextId = 0;
       @for (option of options(); track option.value) {
         <label
           [attr.data-active]="option.value === value() ? '' : null"
-          class="relative flex h-8 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium text-soft transition-colors duration-200 hover:text-ink has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+          class="relative flex h-8 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium text-soft transition-colors duration-200 has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
         >
           <input
             type="radio"

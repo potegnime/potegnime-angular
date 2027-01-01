@@ -67,18 +67,9 @@
   />
 
   <div class="mt-4 flex justify-between text-sm font-medium">
-    <button type="button" class="py-1 text-soft transition-colors hover:text-ink" (click)="fileInput.click()">
-      Izberi drugo sliko
-    </button>
+    <button type="button" class="py-1 text-soft" (click)="fileInput.click()">Izberi drugo sliko</button>
     @if (user()?.hasPfp) {
-      <button
-        type="button"
-        class="py-1 text-bad transition-opacity hover:opacity-80"
-        [disabled]="saving()"
-        (click)="onRemove()"
-      >
-        Odstrani sliko
-      </button>
+      <button type="button" class="py-1 text-bad" [disabled]="saving()" (click)="onRemove()">Odstrani sliko</button>
     }
   </div>
 

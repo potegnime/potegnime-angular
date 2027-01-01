@@ -19,13 +19,7 @@
   <div>
     <div class="mb-2 flex justify-between text-sm font-medium">
       <label for="password">Geslo</label>
-      <button
-        type="button"
-        class="text-soft transition-colors hover:text-ink"
-        (click)="authDialog.show('forgot-password')"
-      >
-        Pozabljeno geslo?
-      </button>
+      <button type="button" class="text-soft" (click)="authDialog.show('forgot-password')">Pozabljeno geslo?</button>
     </div>
     <app-password-field>
       <input uiField type="password" id="password" formControlName="password" autocomplete="current-password" />

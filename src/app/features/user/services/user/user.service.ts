@@ -6,7 +6,6 @@ import { UpdateProfileDto } from '@features/user/models/update-profile.interface
 import { SetPfpDto } from '@features/user/models/update-pfp.interface';
 import { UpdatePasswordDto } from '@features/user/models/update-password.interface';
 import { DeleteProfileDto } from '@features/user/models/delete-profile.interface';
-import { UploaderRequestDto } from '@features/user/models/uploader-request.interface';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { ApplicationDataService } from '@core/services/application-data/application-data.service';
 import { GetUserModel } from '@models/get-user.interface';
@@ -63,23 +62,9 @@ export class UserService extends BaseHttpService {
     return this.deleteJson<DeleteProfileDto, void>(`user/deleteUser`, deleteProfileDto);
   }
 
-  public submitUploaderRequest(
-    uploaderRequestDto: UploaderRequestDto
-  ): Observable<JwtTokenResponse> {
-    return this.postJson<UploaderRequestDto, JwtTokenResponse>(
-      `user/submitUploaderRequest`,
-      uploaderRequestDto
-    );
-  }
-
   public isAdminLogged(): boolean {
     const role = this.getUserRole();
     return role === 'admin';
-  }
-
-  public isUploaderLogged(): boolean {
-    const role = this.getUserRole();
-    return role === 'uploader';
   }
 
   public isUserLogged(): boolean {

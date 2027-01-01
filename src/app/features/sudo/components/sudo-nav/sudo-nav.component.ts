@@ -16,14 +16,10 @@ export class SudoNavComponent {
   protected readonly links = computed(() => {
     const user = this.user();
     if (!user) return [];
-    const isAdmin = user.role === 'admin';
     return [
       { label: 'Moj profil', url: ['/u', user.username] },
       { label: 'Nastavitve', url: ['/settings'] },
-      ...(isAdmin || user.role === 'uploader'
-        ? [{ label: 'Ustvari torrent', url: ['/create'] }]
-        : []),
-      ...(isAdmin ? [{ label: 'Administracija', url: ['/admin'] }] : [])
+      ...(user.role === 'admin' ? [{ label: 'Administracija', url: ['/admin'] }] : [])
     ];
   });
 

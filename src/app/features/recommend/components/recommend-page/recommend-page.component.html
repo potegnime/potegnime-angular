@@ -45,7 +45,7 @@
       [attr.aria-current]="section === active() ? 'page' : null"
       [attr.data-active]="section === active() ? '' : null"
       class="relative shrink-0 rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors duration-200"
-      [class]="section === active() ? 'text-ground' : 'text-soft hover:bg-white/8 hover:text-ink'"
+      [class]="section === active() ? 'text-ground' : 'text-soft hover:bg-white/8'"
     >
       {{ section.label }}
     </a>
@@ -89,11 +89,7 @@
 
 <p class="mt-14 text-sm text-faint">
   Vir podatkov:
-  <a
-    class="text-soft underline underline-offset-4 transition-colors hover:text-ink"
-    href="https://www.themoviedb.org/"
-    target="_blank"
-    rel="noopener"
+  <a class="text-soft underline underline-offset-4" href="https://www.themoviedb.org/" target="_blank" rel="noopener"
     >TMDB</a
   >
 </p>

@@ -2,50 +2,6 @@
 <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Administracija</h1>
 
 <div class="mt-4 divide-y divide-line">
-  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="recommend">
-    <div>
-      <h2 id="recommend" class="text-lg font-semibold">Film in serija dneva</h2>
-      <p class="mt-1 text-sm text-faint">Izbrani naslov se uporabnikom ponudi na prvi strani.</p>
-    </div>
-    <form [formGroup]="setRecommendationForm" (ngSubmit)="onSetRecommendationFormSubmit()" class="flex flex-col gap-5">
-      <div class="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label for="set-recommendation-date" class="mb-2 block text-sm font-medium">Datum</label>
-          <input
-            uiField
-            type="date"
-            id="set-recommendation-date"
-            formControlName="date"
-            (change)="loadRecommendation()"
-          />
-        </div>
-        <div>
-          <label for="set-recommendation-type" class="mb-2 block text-sm font-medium">Tip</label>
-          <select
-            uiSelect
-            id="set-recommendation-type"
-            formControlName="type"
-            class="h-12! w-full"
-            (change)="loadRecommendation()"
-          >
-            <option value="movie">Film</option>
-            <option value="series">Serija</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label for="set-recommendation-name" class="mb-2 block text-sm font-medium">Naslov</label>
-        <input uiField type="text" id="set-recommendation-name" formControlName="name" autocomplete="off" />
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="submit" uiButton>Shrani naslov</button>
-        @if (hasRecommendation()) {
-          <button type="button" uiButton="danger" (click)="onDeleteRecommendation()">Izbriši naslov</button>
-        }
-      </div>
-    </form>
-  </section>
-
   <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="nadzor">
     <div>
       <h2 id="nadzor" class="text-lg font-semibold">Nadzor uporabnikov</h2>
@@ -54,8 +10,30 @@
     <app-user-control />
   </section>
 
-  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="requests">
-    <h2 id="requests" class="text-lg font-semibold">Prošnje za nalagalce</h2>
-    <p class="text-soft">Pregled prošenj še ni na voljo.</p>
+  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="sources">
+    <div>
+      <h2 id="sources" class="text-lg font-semibold">Viri torrentov</h2>
+      <p class="mt-1 text-sm text-faint">Vsak vir samodejno preverimo na 30 minut.</p>
+    </div>
+    @if (sources(); as sources) {
+      <ul class="flex flex-col gap-3">
+        @for (source of sources; track source.name) {
+          <li class="flex items-baseline justify-between gap-4">
+            <span class="font-medium">{{ source.name.toLowerCase() | torrentSource }}</span>
+            <span class="text-sm" [class]="source.checkedAt ? (source.ok ? 'text-good' : 'text-bad') : 'text-faint'">
+              @if (!source.checkedAt) {
+                Še ni preverjeno
+              } @else if (source.ok) {
+                Deluje
+              } @else {
+                Ne deluje{{ source.lastOkAt ? ', nazadnje ' + (source.lastOkAt | date: 'd. M. y HH:mm') : '' }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-soft">Stanja virov trenutno ni mogoče naložiti.</p>
+    }
   </section>
 </div>

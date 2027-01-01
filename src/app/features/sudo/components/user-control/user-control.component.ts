@@ -41,7 +41,6 @@ export class UserControlComponent {
   );
   protected readonly roles = [
     { value: 'user', label: 'Uporabnik' },
-    { value: 'uploader', label: 'Nalagalec' },
     { value: 'admin', label: 'Administrator' }
   ];
 

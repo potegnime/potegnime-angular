@@ -41,12 +41,20 @@ export class SearchBarSearchComponent {
     initialValue: {} as TorrentCategories
   });
 
-  protected readonly source = computed(() => this.params().get('source') ?? 'All');
+  /** Chosen sources, empty means all of them */
+  protected readonly sources = computed(() => {
+    const chosen = (this.params().get('source') ?? '').toLowerCase().split(',');
+    return this.providers().filter((provider) => chosen.includes(provider.toLowerCase()));
+  });
   protected readonly category = computed(() => this.params().get('category') ?? 'All');
   protected readonly sort = computed(() => this.params().get('sort') ?? 'default');
 
-  protected readonly providers = computed(() => ['All', ...Object.keys(this.torrentCategories())]);
-  protected readonly categories = computed(() => this.torrentCategories()[this.source()] ?? []);
+  protected readonly providers = computed(() => Object.keys(this.torrentCategories()));
+  /** Every source has its own categories, so there is a choice only with a single one */
+  protected readonly categories = computed(() => {
+    const sources = this.sources();
+    return sources.length === 1 ? this.torrentCategories()[sources[0]] : [];
+  });
   protected readonly isLoadingRandom = signal(false);
 
   protected readonly sortOptions = [
@@ -60,14 +68,67 @@ export class SearchBarSearchComponent {
     { value: 'size-desc', label: 'Največje' },
     { value: 'size-asc', label: 'Najmanjše' },
     { value: 'name-asc', label: 'Ime A–Ž' },
-    { value: 'name-desc', label: 'Ime Ž–A' },
-    { value: 'uploader-asc', label: 'Vir A–Ž' },
-    { value: 'uploader-desc', label: 'Vir Ž–A' }
+    { value: 'name-desc', label: 'Ime Ž–A' }
   ];
 
-  protected setSource(source: string): void {
+  protected readonly filters = computed(() => [
+    {
+      param: 'quality',
+      label: 'Kakovost',
+      icon: 'film' as const,
+      value: this.params().get('quality') ?? '',
+      options: [
+        { value: '', label: 'Vsa kakovost' },
+        { value: '2160p', label: '4K (2160p)' },
+        { value: '1080p', label: '1080p' },
+        { value: '720p', label: '720p' },
+        { value: 'sd', label: 'Nižja' }
+      ]
+    },
+    {
+      param: 'origin',
+      label: 'Posnetek',
+      icon: 'camera' as const,
+      value: this.params().get('origin') ?? '',
+      options: [
+        { value: '', label: 'Vsi posnetki' },
+        { value: 'bluray', label: 'Blu-ray' },
+        { value: 'web', label: 'Splet (WEB)' },
+        { value: 'tv', label: 'Televizija' },
+        { value: 'cinema', label: 'Iz kina (CAM)' }
+      ]
+    },
+    {
+      param: 'size',
+      label: 'Velikost',
+      icon: 'download' as const,
+      value: this.params().get('size') ?? '',
+      options: [
+        { value: '', label: 'Vse velikosti' },
+        { value: '2', label: 'Do 2 GB' },
+        { value: '5', label: 'Do 5 GB' },
+        { value: '10', label: 'Do 10 GB' },
+        { value: '20', label: 'Do 20 GB' }
+      ]
+    }
+  ]);
+
+  protected setFilter(param: string, value: string): void {
+    this.update({ [param]: value || null });
+  }
+
+  protected toggleSource(source: string): void {
+    const current = this.sources();
+    const sources = this.providers().filter(
+      (provider) => current.includes(provider) !== (provider === source)
+    );
+    // Everything chosen is the same as no choice
+    this.setSources(sources.length === this.providers().length ? [] : sources);
+  }
+
+  protected setSources(sources: string[]): void {
     // Categories differ between providers
-    this.update({ source: source === 'All' ? null : source, category: null });
+    this.update({ source: sources.join(',') || null, category: null });
   }
 
   protected setCategory(category: string): void {
@@ -81,7 +142,7 @@ export class SearchBarSearchComponent {
   protected searchRandomTitle(): void {
     this.isLoadingRandom.set(true);
     this.exploreService
-      .getRandomRecommendation()
+      .getRandomTitle()
       .pipe(finalize(() => this.isLoadingRandom.set(false)))
       .subscribe({
         next: (response) => this.update({ q: response.name }),
