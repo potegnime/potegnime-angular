@@ -42,9 +42,9 @@ export class SearchHelpComponent {
 
   protected readonly sources: Link[] = [
     { label: 'The Pirate Bay', url: 'https://thepiratebay.org/' },
-    { label: 'YTS', url: 'https://yts.mx/' },
-    { label: 'EZTV', url: 'https://eztv.re/' },
-    { label: 'TorrentProject', url: 'https://torrentproject.cc/' }
+    { label: 'YTS', url: 'https://yts.pw/' },
+    { label: 'EZTV', url: 'https://eztvx.to/' },
+    { label: 'Torrents.csv', url: 'https://torrents-csv.com/' }
   ];
 
   protected readonly subtitles: Link[] = [

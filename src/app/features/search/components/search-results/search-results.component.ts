@@ -131,11 +131,11 @@ export class SearchResultsComponent {
       case 'thepiratebay':
         return 'https://thepiratebay.org/';
       case 'yts':
-        return 'https://yts.mx/';
+        return 'https://yts.pw/';
       case 'eztv':
-        return 'https://eztv.re/';
-      case 'torrentproject':
-        return 'https://torrentproject.cc/';
+        return 'https://eztvx.to/';
+      case 'torrentscsv':
+        return 'https://torrents-csv.com/';
       default:
         return null;
     }

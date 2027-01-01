@@ -29,11 +29,11 @@ export class SearchService extends BaseHttpService {
 
   public getCategories(): Observable<TorrentCategories> {
     // return this.getJson<TorrentCategories>(`categories`);
+    // ThePirateBay blocks our server, so it is not offered as a filter. 'All' still tries it.
     const categories: TorrentCategories = {
       Yts: ['All', 'Movies'],
-      ThePirateBay: ['All', 'Audio', 'Video', 'Applications', 'Games', 'Porn', 'Other', 'Top100'],
-      TorrentProject: ['All'],
-      Eztv: ['All']
+      Eztv: ['All'],
+      TorrentsCsv: ['All']
     };
 
     return of(categories);
