@@ -32,6 +32,11 @@ export class UserService extends BaseHttpService {
     return `${this.createUrl('pfp', ApiType.Api)}/${encodeURIComponent(username)}${version ? `?v=${version}` : ''}`;
   }
 
+  /** The logged in user's own picture, as a file that can be edited */
+  public getOwnPfp(): Observable<Blob> {
+    return this.getBlob('user/pfp', ApiType.Api, false);
+  }
+
   public updateUser(updateUserDto: UpdateUserDto): Observable<JwtTokenResponse> {
     return this.postJson<UpdateUserDto, JwtTokenResponse>(`user/updateUser`, updateUserDto);
   }

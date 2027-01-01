@@ -7,51 +7,31 @@
       <h2 id="uredi" class="text-lg font-semibold">Uredi profil</h2>
       <p class="mt-1 text-sm text-faint">Uporabniško ime in sliko vidijo tudi drugi uporabniki.</p>
     </div>
-    <form [formGroup]="changeUserDataForm" (ngSubmit)="onChangeUserDataSubmit()" class="flex flex-col gap-5" novalidate>
-      <div class="flex items-center gap-5">
-        <img
-          [src]="profilePictureUrl()"
-          alt="Profilna slika"
-          width="96"
-          height="96"
-          class="size-24 rounded-2xl bg-raised object-cover ring-1 ring-white/10"
-        />
-        <div class="flex flex-wrap gap-2">
-          <label
-            uiButton="secondary"
-            class="h-10! cursor-pointer px-4! has-focus-visible:outline-2 has-focus-visible:outline-accent"
-          >
-            <app-icon name="camera" />Spremeni sliko
-            <input
-              type="file"
-              class="sr-only"
-              accept=".jpg, .jpeg, .png, .webp, .gif, .avif"
-              (change)="onProfilePictureChange($event)"
-            />
-          </label>
-          @if (canRemovePicture()) {
-            <button type="button" uiButton="quiet" class="h-10! px-4!" (click)="removeProfilePicture()">
-              Odstrani
-            </button>
-          }
+    <div class="flex flex-col gap-8">
+      <app-profile-picture class="self-start" />
+      <form
+        [formGroup]="changeUserDataForm"
+        (ngSubmit)="onChangeUserDataSubmit()"
+        class="flex flex-col gap-5"
+        novalidate
+      >
+        <div>
+          <label for="change-user-username" class="mb-2 block text-sm font-medium">Uporabniško ime</label>
+          <input uiField type="text" id="change-user-username" formControlName="username" autocomplete="username" />
         </div>
-      </div>
-      <div>
-        <label for="change-user-username" class="mb-2 block text-sm font-medium">Uporabniško ime</label>
-        <input uiField type="text" id="change-user-username" formControlName="username" autocomplete="username" />
-      </div>
-      <div>
-        <label for="change-user-email" class="mb-2 block text-sm font-medium">E-pošta</label>
-        <input uiField type="email" id="change-user-email" formControlName="email" autocomplete="email" />
-      </div>
-      <app-form-error [error]="profileError()" />
-      <button type="submit" uiButton class="self-start" [attr.aria-busy]="saving() === 'profile'">
-        @if (saving() === 'profile') {
-          <app-loading-spinner />
-        }
-        Shrani spremembe
-      </button>
-    </form>
+        <div>
+          <label for="change-user-email" class="mb-2 block text-sm font-medium">E-pošta</label>
+          <input uiField type="email" id="change-user-email" formControlName="email" autocomplete="email" />
+        </div>
+        <app-form-error [error]="profileError()" />
+        <button type="submit" uiButton class="self-start" [attr.aria-busy]="saving() === 'profile'">
+          @if (saving() === 'profile') {
+            <app-loading-spinner />
+          }
+          Shrani spremembe
+        </button>
+      </form>
+    </div>
   </section>
 
   <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,28rem)]" aria-labelledby="geslo">

@@ -1,6 +1,6 @@
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Observable, concat, finalize, last, switchMap, tap } from 'rxjs';
+import { finalize, switchMap } from 'rxjs';
 
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
@@ -9,13 +9,10 @@ import { ApplicationDataService } from '@core/services/application-data/applicat
 import { TokenService } from '@core/services/token/token.service';
 import { UserService } from '@features/user/services/user/user.service';
 import { SudoNavComponent } from '@features/sudo/components/sudo-nav/sudo-nav.component';
-import { APP_CONSTANTS } from '@constants/constants';
-import { JwtTokenResponse } from '@models/jwt-token-response.interface';
+import { ProfilePictureComponent } from '@features/sudo/components/profile-picture/profile-picture.component';
 import { ToastService } from '@core/services/toast/toast.service';
-import { IconComponent } from '@shared/components/icon/icon.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
-import { compressImage } from '@shared/helpers/compress-image';
 import { ConfirmService } from '@shared/services/confirm/confirm.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
 import { FieldDirective } from '@shared/ui/field.directive';
@@ -29,7 +26,7 @@ type FormMessage = { message: string } | null;
     ReactiveFormsModule,
     SudoNavComponent,
     FormErrorComponent,
-    IconComponent,
+    ProfilePictureComponent,
     LoadingSpinnerComponent,
     PasswordFieldComponent,
     ButtonDirective,
@@ -47,20 +44,6 @@ export class SettingsPageComponent {
 
   protected readonly user = this.applicationDataService.user;
 
-  // undefined: unchanged, null: removed
-  private readonly newPicture = signal<{ file: File; url: string } | null | undefined>(undefined);
-  protected readonly profilePictureUrl = computed(() => {
-    const picture = this.newPicture();
-    if (picture) return picture.url;
-    const user = this.user();
-    return user?.hasPfp && picture === undefined
-      ? this.userService.buildPfpUrl(user.username)
-      : APP_CONSTANTS.DEFAULT_PFP_PATH;
-  });
-  protected readonly canRemovePicture = computed(
-    () => !!this.newPicture() || (!!this.user()?.hasPfp && this.newPicture() === undefined)
-  );
-
   protected readonly saving = signal<'profile' | 'password' | 'delete' | null>(null);
   protected readonly profileError = signal<FormMessage>(null);
   protected readonly passwordError = signal<FormMessage>(null);
@@ -77,13 +60,13 @@ export class SettingsPageComponent {
   constructor() {
     effect(() => {
       const user = this.user();
-      if (user) {
-        untracked(() =>
-          this.changeUserDataForm.setValue({ username: user.username, email: user.email })
-        );
-      }
+      untracked(() => {
+        // A new picture also reloads the user, keep what is being typed
+        if (user && this.changeUserDataForm.pristine) {
+          this.changeUserDataForm.setValue({ username: user.username, email: user.email });
+        }
+      });
     });
-    inject(DestroyRef).onDestroy(() => this.setPicture(undefined));
   }
 
   protected onChangeUserDataSubmit(): void {
@@ -95,38 +78,27 @@ export class SettingsPageComponent {
     this.profileError.set(message ? { message } : null);
     if (message) return;
 
-    const updates: Observable<JwtTokenResponse>[] = [];
-    if (username !== user.username || email !== user.email) {
-      updates.push(
-        this.userService.updateUser({
-          username: username !== user.username ? username : undefined,
-          email: email !== user.email ? email : undefined
-        })
-      );
-    }
-    const picture = this.newPicture();
-    if (picture !== undefined) {
-      updates.push(this.userService.setPfp({ profilePicFile: picture?.file ?? null }));
-    }
-    if (updates.length === 0) {
+    if (username === user.username && email === user.email) {
       this.toastService.showInfo('Ni sprememb');
       return;
     }
 
     this.saving.set('profile');
-    // One after another: the picture has to be saved with the token of the new username
-    concat(...updates)
+    this.userService
+      .updateUser({
+        username: username !== user.username ? username : undefined,
+        email: email !== user.email ? email : undefined
+      })
       .pipe(
-        tap((response) => {
-          if (response?.accessToken) this.tokenService.setToken(response.accessToken);
+        switchMap((response) => {
+          this.tokenService.setToken(response.accessToken);
+          this.changeUserDataForm.markAsPristine();
+          return this.applicationDataService.fetchApplicationData();
         }),
-        last(),
-        switchMap(() => this.applicationDataService.fetchApplicationData()),
         finalize(() => this.saving.set(null))
       )
       .subscribe({
         next: () => {
-          this.setPicture(undefined);
           this.toastService.showSuccess('Podatki uspešno posodobljeni');
         },
         error: (error) => {
@@ -189,33 +161,6 @@ export class SettingsPageComponent {
           if (error.status === 403) this.deleteError.set({ message: error.error.message });
         }
       });
-  }
-
-  protected async onProfilePictureChange(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const original = input.files?.[0];
-    input.value = ''; // the same file can be picked again after removing it
-    if (!original) return;
-
-    // If compression fails, use original file
-    const file = await compressImage(original).catch(() => original);
-    if (file.size > APP_CONSTANTS.MAX_PROFILE_PIC_SIZE_BYTES) {
-      this.profileError.set({ message: 'Največja dovoljena velikost profilne slike je 5 MB' });
-      return;
-    }
-    this.profileError.set(null);
-    this.setPicture({ file, url: URL.createObjectURL(file) });
-  }
-
-  protected removeProfilePicture(): void {
-    // Without a saved picture there is nothing to remove on the server
-    this.setPicture(this.user()?.hasPfp ? null : undefined);
-  }
-
-  private setPicture(picture: { file: File; url: string } | null | undefined): void {
-    const previous = this.newPicture();
-    if (previous) URL.revokeObjectURL(previous.url);
-    this.newPicture.set(picture);
   }
 
   private validateProfile(username: string, email: string): string | null {

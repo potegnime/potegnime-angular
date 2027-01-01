@@ -3,6 +3,11 @@
 
 <div class="mt-10" aria-live="polite">
   @switch (search().status) {
+    @case ('idle') {
+      <h2 class="text-2xl font-semibold tracking-tight">Vnesite izraz za iskanje</h2>
+      <p class="mt-2 max-w-prose text-soft">Film, serija ali igra. Z angleškim naslovom boste našli več.</p>
+    }
+
     @case ('loading') {
       <p class="mb-4 text-soft">Iščemo »{{ query() }}« po vseh virih …</p>
       <div class="divide-y divide-line" aria-hidden="true">
@@ -63,9 +68,7 @@
           </thead>
           <tbody class="divide-y divide-line max-lg:block">
             @for (torrent of torrents(); track $index) {
-              <tr
-                class="group transition-colors max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:py-4 lg:hover:bg-white/4"
-              >
+              <tr class="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:py-4">
                 <td class="py-4 pr-6 max-lg:w-full max-lg:p-0">
                   <p class="line-clamp-2 leading-snug font-medium wrap-anywhere" [title]="torrent.title">
                     {{ torrent.title }}
@@ -113,7 +116,7 @@
                     <button
                       type="button"
                       uiButton="secondary"
-                      class="h-9! gap-1.5! rounded-lg! px-3! text-sm! group-hover:bg-brand group-hover:text-white"
+                      class="h-9! gap-1.5! rounded-lg! px-3! text-sm!"
                       title="Prenesi .torrent datoteko"
                       [attr.aria-busy]="downloadingUrl() === torrent.url"
                       (click)="download(torrent.url, torrent.title)"
@@ -136,4 +139,4 @@
   }
 </div>
 
-<app-search-help class="mt-14 block" [open]="!query()" />
+<app-search-help class="mt-auto block pt-14" />

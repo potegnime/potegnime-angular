@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 
 interface Link {
   label: string;
@@ -16,9 +16,6 @@ interface Step {
   templateUrl: './search-help.component.html'
 })
 export class SearchHelpComponent {
-  /** Expanded from the start, used while there is nothing to search for */
-  public readonly open = input(false);
-
   protected readonly linkClass =
     'text-ink underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white';
 

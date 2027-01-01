@@ -1,0 +1,93 @@
+<button
+  type="button"
+  class="group relative block size-40 overflow-hidden rounded-3xl bg-raised"
+  aria-label="Spremeni profilno sliko"
+  (click)="onOpen(fileInput)"
+>
+  <img [src]="pictureUrl()" alt="" width="160" height="160" class="size-full object-cover" />
+  <span
+    class="absolute inset-0 grid place-items-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:bg-black/30 pointer-coarse:opacity-100"
+  >
+    <app-icon name="camera" class="size-8" />
+  </span>
+</button>
+
+<input
+  #fileInput
+  type="file"
+  class="hidden"
+  aria-label="Nova profilna slika"
+  accept=".jpg, .jpeg, .png, .webp, .gif, .avif"
+  (change)="onFilePicked(fileInput)"
+/>
+
+<dialog
+  #dialog
+  class="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-line bg-raised p-6 text-ink shadow-2xl shadow-black/60 backdrop:bg-black/60"
+  aria-labelledby="picture-title"
+  (close)="onClosed()"
+>
+  <h2 id="picture-title" class="text-xl font-semibold tracking-tight">Profilna slika</h2>
+
+  <div
+    #stage
+    class="relative mt-5 aspect-square w-full touch-none overflow-hidden rounded-3xl bg-ground select-none"
+    [class]="source() ? 'cursor-grab active:cursor-grabbing' : ''"
+    role="group"
+    aria-label="Položaj slike, premikajte jo z miško, prstom ali puščicami"
+    [tabindex]="source() ? 0 : -1"
+    (pointerdown)="onPointerDown($event, stage)"
+    (pointermove)="onPointerMove($event, stage)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (wheel)="onWheel($event)"
+    (keydown)="onKeydown($event)"
+  >
+    @if (source(); as source) {
+      <img
+        [src]="source.url"
+        alt=""
+        draggable="false"
+        class="pointer-events-none absolute max-w-none"
+        [style]="imageStyle()"
+      />
+    }
+  </div>
+
+  <input
+    type="range"
+    class="mt-5 block w-full cursor-pointer accent-white"
+    aria-label="Povečava"
+    min="1"
+    [max]="maxZoom"
+    step="0.01"
+    [disabled]="!source()"
+    [value]="zoom()"
+    (input)="onZoom($event)"
+  />
+
+  <div class="mt-4 flex justify-between text-sm font-medium">
+    <button type="button" class="py-1 text-soft transition-colors hover:text-ink" (click)="fileInput.click()">
+      Izberi drugo sliko
+    </button>
+    @if (user()?.hasPfp) {
+      <button
+        type="button"
+        class="py-1 text-bad transition-opacity hover:opacity-80"
+        [disabled]="saving()"
+        (click)="onRemove()"
+      >
+        Odstrani sliko
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="mt-4 text-sm font-medium text-bad" role="alert">{{ error() }}</p>
+  }
+
+  <div class="mt-6 flex justify-end gap-2">
+    <button type="button" uiButton="quiet" (click)="dialog.close()">Prekliči</button>
+    <button type="button" uiButton [disabled]="!source()" [attr.aria-busy]="saving()" (click)="onSave()">Shrani</button>
+  </div>
+</dialog>

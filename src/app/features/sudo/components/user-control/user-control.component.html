@@ -1,0 +1,66 @@
+<label for="user-control-search" class="mb-2 block text-sm font-medium">Iskanje</label>
+<input
+  uiField
+  type="search"
+  id="user-control-search"
+  placeholder="Uporabniško ime"
+  autocomplete="off"
+  autocapitalize="none"
+  spellcheck="false"
+  [value]="query()"
+  (input)="onSearch($event)"
+/>
+
+<p class="mt-4 min-h-5 text-sm text-faint" role="status">
+  @if (state() === 'error') {
+    <span class="text-bad">Uporabnikov ni bilo mogoče naložiti.</span>
+  } @else if (total() > 0) {
+    {{ countLabel() }}
+  } @else if (state() === 'ready') {
+    Ni uporabnikov s tem imenom.
+  }
+</p>
+
+<ul class="mt-2 divide-y divide-line transition-opacity" [class.opacity-60]="state() === 'loading'">
+  @for (user of users(); track user.username) {
+    <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <img
+        [src]="pictureUrl(user)"
+        alt=""
+        width="40"
+        height="40"
+        loading="lazy"
+        class="size-10 rounded-xl bg-raised object-cover"
+      />
+      <div class="min-w-24 flex-1">
+        <a [routerLink]="['/u', user.username]" class="block truncate font-medium hover:underline">{{
+          user.username
+        }}</a>
+        <p class="text-sm text-faint">Od {{ user.joined | date: 'd. M. y' }}</p>
+      </div>
+      <div class="ml-auto flex items-center gap-4">
+        <select #role uiSelect [attr.aria-label]="'Vloga: ' + user.username" (change)="onRoleChange(user, role)">
+          @for (option of roles; track option.value) {
+            <option [value]="option.value" [selected]="option.value === user.role.toLowerCase()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+        <button
+          type="button"
+          class="py-2 text-sm font-medium text-bad transition-opacity hover:opacity-80"
+          [attr.aria-label]="'Izbriši: ' + user.username"
+          (click)="onDelete(user)"
+        >
+          Izbriši
+        </button>
+      </div>
+    </li>
+  }
+</ul>
+
+@if (hasMore()) {
+  <button type="button" uiButton="secondary" class="mt-4" [attr.aria-busy]="state() === 'loading'" (click)="loadMore()">
+    Prikaži več
+  </button>
+}

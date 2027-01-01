@@ -38,7 +38,9 @@ const LOADING: SearchState = { status: 'loading', torrents: [] };
     DatePipe,
     IconComponent,
     ButtonDirective
-  ]
+  ],
+  // Fills the page, so the help stays at the bottom
+  host: { class: 'flex flex-1 flex-col' }
 })
 export class SearchResultsComponent {
   private readonly route = inject(ActivatedRoute);
