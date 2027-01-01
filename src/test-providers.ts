@@ -4,6 +4,13 @@ import { provideRouter } from '@angular/router';
 
 import { ConfigService } from '@core/services/config/config.service';
 
+// Missing in jsdom
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+};
+
 // Shared by every spec, see "providersFile" in angular.json
 export default [
   provideRouter([]),

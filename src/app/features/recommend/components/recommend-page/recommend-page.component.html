@@ -8,15 +8,17 @@
 
 <nav
   aria-label="Seznami"
-  class="-mx-4 mt-7 flex scrollbar-none gap-1 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+  class="relative -mx-4 mt-7 flex scrollbar-none gap-1 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
 >
+  <app-sliding-pill class="bg-white" [current]="active()" />
   @for (section of sections; track section.id) {
     <a
       routerLink="/explore"
       [queryParams]="{ s: section.id }"
       [attr.aria-current]="section === active() ? 'page' : null"
-      class="shrink-0 rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors"
-      [class]="section === active() ? 'bg-white text-ground' : 'text-soft hover:bg-white/8 hover:text-ink'"
+      [attr.data-active]="section === active() ? '' : null"
+      class="relative shrink-0 rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors duration-200"
+      [class]="section === active() ? 'text-ground' : 'text-soft hover:bg-white/8 hover:text-ink'"
     >
       {{ section.label }}
     </a>

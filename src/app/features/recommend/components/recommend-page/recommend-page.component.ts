@@ -9,6 +9,7 @@ import {
   SegmentedComponent,
   SegmentedOption
 } from '@shared/components/segmented/segmented.component';
+import { SlidingPillComponent } from '@shared/components/sliding-pill/sliding-pill.component';
 import { AmbientService } from '@shared/services/ambient/ambient.service';
 import {
   ExploreLanguage,
@@ -23,7 +24,13 @@ type Sections = Record<ExploreType, TmdbMovieResponse[]>;
 @Component({
   selector: 'app-recommend-page',
   templateUrl: './recommend-page.component.html',
-  imports: [RouterLink, MovieCardComponent, SegmentedComponent, ButtonDirective]
+  imports: [
+    RouterLink,
+    MovieCardComponent,
+    SegmentedComponent,
+    SlidingPillComponent,
+    ButtonDirective
+  ]
 })
 export class RecommendPageComponent {
   private readonly exploreService = inject(ExploreService);
