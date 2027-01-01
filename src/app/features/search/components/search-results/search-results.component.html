@@ -79,6 +79,15 @@
                     {{ torrent.title }}
                   </p>
                   <p class="mt-1 text-sm text-faint">
+                    @if (torrent.source | torrentLogo; as logo) {
+                      <img
+                        [src]="logo"
+                        alt=""
+                        width="16"
+                        height="16"
+                        class="mr-1.5 inline-block size-4 align-[-0.1875rem]"
+                      />
+                    }
                     @if (sourceUrl(torrent.source); as url) {
                       <a [href]="url" target="_blank" rel="noopener" class="transition-colors hover:text-ink">{{
                         torrent.source | torrentSource

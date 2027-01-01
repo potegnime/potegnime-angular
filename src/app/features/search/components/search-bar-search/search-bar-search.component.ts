@@ -5,8 +5,10 @@ import { finalize } from 'rxjs';
 
 import { SearchService } from '@features/search/services/search/search.service';
 import { TorrentCategories } from '@features/search/models/torrent-categories.interface';
+import { IconComponent } from '@shared/components/icon/icon.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
 import { SearchBarComponent } from '@shared/components/search-bar/search-bar.component';
+import { TorrentLogoPipe } from '@shared/pipes/torrent-logo.pipe';
 import { TorrentSourcePipe } from '@shared/pipes/torrent-source.pipe';
 import { ExploreService } from '@shared/services/explore/explore.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
@@ -18,7 +20,9 @@ import { SelectDirective } from '@shared/ui/field.directive';
   templateUrl: './search-bar-search.component.html',
   imports: [
     SearchBarComponent,
+    IconComponent,
     LoadingSpinnerComponent,
+    TorrentLogoPipe,
     TorrentSourcePipe,
     ButtonDirective,
     SelectDirective

@@ -19,9 +19,14 @@ export function countryName(code: string): string {
   return names.of(code) ?? code;
 }
 
+/** Image of the flag, copied from the flag-icons package (see assets in angular.json) */
+export function flagUrl(code: string): string {
+  return `/flag-icons/flags/4x3/${code.toLowerCase()}.svg`;
+}
+
 /** All countries in alphabetical order of Slovenian names */
-export function getCountries(): { code: string; name: string }[] {
-  return CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
-    a.name.localeCompare(b.name, 'sl')
+export function getCountries(): { code: string; name: string; flag: string }[] {
+  return CODES.map((code) => ({ code, name: countryName(code), flag: flagUrl(code) })).sort(
+    (a, b) => a.name.localeCompare(b.name, 'sl')
   );
 }

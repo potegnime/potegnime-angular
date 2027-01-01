@@ -44,14 +44,20 @@
     </div>
   </div>
 
-  <!-- Three most popular posters, the first one in front -->
-  <div class="group/stack relative mx-auto hidden aspect-square w-full max-w-104 lg:block">
+  <!-- Three most popular posters, they take turns in front -->
+  <div
+    class="group/stack relative mx-auto hidden aspect-square w-full max-w-104 lg:block"
+    (mouseenter)="paused.set(true)"
+    (mouseleave)="resume()"
+    (focusin)="paused.set(true)"
+    (focusout)="resume()"
+  >
     @for (movie of stack(); track movie.title; let i = $index) {
       <a
         routerLink="/search"
         [queryParams]="{ q: movie.title }"
         [attr.aria-label]="movie.title"
-        [class]="stackPosition[i]"
+        [class]="position(i)"
         class="absolute top-1/2 left-1/2 w-[58%] -translate-1/2 overflow-hidden rounded-2xl shadow-2xl ring-1 shadow-black/60 ring-white/15 transition duration-700 ease-out motion-reduce:transition-none starting:translate-x-[-50%] starting:rotate-0 starting:opacity-0"
         (mouseenter)="light(movie)"
         (focus)="light(movie)"

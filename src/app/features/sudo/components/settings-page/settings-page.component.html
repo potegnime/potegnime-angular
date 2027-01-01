@@ -37,7 +37,7 @@
   <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,28rem)]" aria-labelledby="o-meni">
     <div>
       <h2 id="o-meni" class="text-lg font-semibold">O meni</h2>
-      <p class="mt-1 text-sm text-faint">Ni obvezno. Vidijo tudi drugi uporabniki.</p>
+      <p class="mt-1 text-sm text-faint">Vidijo tudi drugi uporabniki.</p>
     </div>
     <form
       [formGroup]="aboutForm"
@@ -48,18 +48,32 @@
     >
       <div>
         <label for="profile-country" class="mb-2 block text-sm font-medium">Država</label>
-        <select
-          uiSelect
-          id="profile-country"
-          formControlName="country"
-          autocomplete="country"
-          class="h-12! w-full text-base!"
-        >
-          <option value="">Ni izbrana</option>
-          @for (country of countries; track country.code) {
-            <option [value]="country.code">{{ country.name }}</option>
+        <div class="relative">
+          <select
+            uiSelect
+            id="profile-country"
+            formControlName="country"
+            autocomplete="country"
+            class="h-12! w-full text-base!"
+            [class.pl-13!]="country()"
+          >
+            <option value="">Ni izbrana</option>
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">
+                <img [src]="country.flag" alt="" width="24" height="18" loading="lazy" />{{ country.name }}
+              </option>
+            }
+          </select>
+          @if (country(); as code) {
+            <img
+              [src]="flagUrl(code)"
+              alt=""
+              width="24"
+              height="18"
+              class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 rounded-xs"
+            />
           }
-        </select>
+        </div>
       </div>
       <div>
         <label for="profile-bio" class="mb-2 block text-sm font-medium">Opis</label>
@@ -72,9 +86,8 @@
           aria-describedby="profile-bio-help"
           class="block resize-y py-3 leading-relaxed"
         ></textarea>
-        <p id="profile-bio-help" class="mt-2 flex justify-between gap-4 text-sm text-faint">
-          <span>Največ {{ bioMaxLength }} znakov.</span>
-          <span class="tabular-nums">{{ bio().length }} / {{ bioMaxLength }}</span>
+        <p id="profile-bio-help" class="mt-2 text-right text-sm text-faint tabular-nums">
+          {{ bio().length }} / {{ bioMaxLength }}
         </p>
       </div>
       <app-form-error [error]="aboutError()" />
@@ -90,7 +103,7 @@
   <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,28rem)]" aria-labelledby="geslo">
     <div>
       <h2 id="geslo" class="text-lg font-semibold">Sprememba gesla</h2>
-      <p class="mt-1 text-sm text-faint">Vsaj 8 znakov in 1 številka.</p>
+      <p class="mt-1 text-sm text-faint">Vsaj 8 znakov, 1 številka in 1 poseben znak.</p>
     </div>
     <form [formGroup]="changePasswordForm" (ngSubmit)="onChangePasswordSubmit()" class="flex flex-col gap-5" novalidate>
       <div>

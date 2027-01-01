@@ -10,12 +10,12 @@ import { Directive } from '@angular/core';
 })
 export class FieldDirective {}
 
-/** Shared look for native selects: `<select uiSelect>` */
+/** Shared look for native selects: `<select uiSelect>`. The open list is styled in styles.css (`.ui-select`) */
 @Directive({
   selector: 'select[uiSelect]',
   host: {
     class:
-      'h-10 rounded-xl border border-line appearance-none bg-surface bg-[url(/assets/images/caret-down.svg)] bg-[size:0.875rem] bg-[position:right_0.75rem_center] bg-no-repeat pr-9 pl-3.5 text-sm font-medium text-ink transition duration-200 ease-out hover:border-white/20 hover:bg-raised'
+      'ui-select h-10 rounded-xl border border-line appearance-none bg-surface bg-[url(/assets/images/caret-down.svg)] bg-[size:0.875rem] bg-[position:right_0.75rem_center] bg-no-repeat pr-9 pl-3.5 text-sm font-medium text-ink transition duration-200 ease-out hover:border-white/20 hover:bg-raised'
   }
 })
 export class SelectDirective {}

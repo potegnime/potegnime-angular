@@ -6,3 +6,5 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /media/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/flag-icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

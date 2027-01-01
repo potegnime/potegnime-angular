@@ -17,7 +17,7 @@ import { PasswordFieldComponent } from '@shared/components/password-field/passwo
 import { ConfirmService } from '@shared/services/confirm/confirm.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
 import { FieldDirective, SelectDirective } from '@shared/ui/field.directive';
-import { getCountries } from '@shared/helpers/countries';
+import { flagUrl, getCountries } from '@shared/helpers/countries';
 
 type FormMessage = { message: string } | null;
 
@@ -54,8 +54,12 @@ export class SettingsPageComponent {
 
   protected readonly changeUserDataForm = this.formBuilder.group({ username: '', email: '' });
   protected readonly countries = getCountries();
+  protected readonly flagUrl = flagUrl;
   protected readonly bioMaxLength = 1000;
   protected readonly aboutForm = this.formBuilder.group({ bio: '', country: '' });
+  protected readonly country = toSignal(this.aboutForm.controls.country.valueChanges, {
+    initialValue: ''
+  });
   protected readonly bio = toSignal(this.aboutForm.controls.bio.valueChanges, { initialValue: '' });
   protected readonly aboutError = signal<FormMessage>(null);
   protected readonly changePasswordForm = this.formBuilder.group({
@@ -170,7 +174,8 @@ export class SettingsPageComponent {
   }
 
   protected async onDeleteProfileSubmit(): Promise<void> {
-    if (this.saving()) return;
+    const user = this.user();
+    if (!user || this.saving()) return;
 
     const { password } = this.deleteProfileForm.getRawValue();
     this.deleteError.set(password ? null : { message: 'Za izbris profila vnesite geslo' });
@@ -178,8 +183,9 @@ export class SettingsPageComponent {
 
     const confirmed = await this.confirmService.ask({
       title: 'Izbris profila',
-      message: 'Ali ste prepričani, da želite izbrisati profil? Tega ni mogoče razveljaviti.',
-      action: 'Izbriši profil'
+      message: 'Profil in vsi njegovi podatki bodo trajno izbrisani. Tega ni mogoče razveljaviti.',
+      action: 'Trajno izbriši',
+      phrase: user.username
     });
     if (!confirmed) return;
 

@@ -22,6 +22,9 @@
       type="button"
       popovertarget="user-menu"
       aria-label="Uporabniški meni"
+      (pointerenter)="openMenu($event, menu)"
+      (pointerleave)="closeMenuSoon($event, menu)"
+      (click)="keepMenuOpen($event)"
       class="rounded-full ring-2 ring-white/10 transition [anchor-name:--user-menu] hover:ring-white/30"
     >
       <img
@@ -38,6 +41,8 @@
       id="user-menu"
       popover
       class="inset-auto [top:anchor(bottom)] [right:anchor(right)] m-0 mt-2 w-60 rounded-2xl border border-line bg-raised p-1.5 text-ink shadow-2xl shadow-black/50 transition-[opacity,translate,display,overlay] transition-discrete duration-200 ease-out [position-anchor:--user-menu] not-open:-translate-y-1 not-open:opacity-0 motion-reduce:transition-none starting:open:-translate-y-1 starting:open:opacity-0"
+      (pointerenter)="openMenu($event, menu)"
+      (pointerleave)="closeMenuSoon($event, menu)"
       (click)="menu.hidePopover()"
     >
       <div class="px-3 pt-2 pb-3">

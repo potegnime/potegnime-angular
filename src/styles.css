@@ -71,3 +71,107 @@
 ::view-transition-new(root) {
   animation-duration: 120ms;
 }
+
+/* Firefox shows options on the background of the select, which can be transparent */
+.ui-select option {
+  background-color: var(--color-surface);
+}
+
+/* Lists of all selects. Browsers without base-select show their own list with text only */
+@supports (appearance: base-select) {
+  .ui-select,
+  .ui-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .ui-select {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.75rem;
+    background-image: none;
+  }
+
+  .ui-select::picker-icon {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-left: auto;
+    background: url(/assets/images/caret-down.svg) center / contain no-repeat;
+    content: '';
+    transition: rotate 200ms var(--ease-out);
+  }
+
+  .ui-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .ui-select::picker(select) {
+    min-width: anchor-size(width);
+    max-height: 20rem;
+    margin-block: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: 0 1rem 2.5rem oklch(0 0 0 / 0.5);
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 150ms var(--ease-out),
+      translate 150ms var(--ease-out),
+      display 150ms,
+      overlay 150ms;
+    transition-behavior: allow-discrete;
+    scrollbar-width: thin;
+  }
+
+  .ui-select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .ui-select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  .ui-select option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.625rem;
+    background-color: transparent;
+    transition: background-color 150ms var(--ease-out);
+  }
+
+  .ui-select option:is(:hover, :focus-visible) {
+    background-color: oklch(1 0 0 / 0.08);
+  }
+
+  .ui-select option:checked {
+    font-weight: 600;
+  }
+
+  .ui-select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--color-accent);
+  }
+
+  .ui-select option img {
+    flex: none;
+    border-radius: 0.125rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-select::picker(select),
+    .ui-select::picker-icon {
+      transition: none;
+    }
+  }
+}

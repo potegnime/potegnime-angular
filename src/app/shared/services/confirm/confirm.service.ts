@@ -4,6 +4,8 @@ export interface ConfirmRequest {
   title: string;
   message: string;
   action: string;
+  /** Text the user has to type before the action is possible */
+  phrase?: string;
 }
 
 /** Promise-based replacement for `window.confirm`, rendered by ConfirmDialogComponent. */

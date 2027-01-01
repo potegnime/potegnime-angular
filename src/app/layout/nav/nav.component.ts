@@ -61,6 +61,34 @@ export class NavComponent {
     ];
   });
 
+  private menuTimer: ReturnType<typeof setTimeout> | undefined;
+  private openedByHover = false;
+
+  /** With a mouse the menu opens on hover. Touch and keyboard use the button (popovertarget). */
+  protected openMenu(event: PointerEvent, menu: HTMLElement): void {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(this.menuTimer);
+    if (menu.matches(':popover-open')) return;
+    menu.showPopover();
+    this.openedByHover = true;
+  }
+
+  /** The delay gives time to cross the gap between the button and the menu */
+  protected closeMenuSoon(event: PointerEvent, menu: HTMLElement): void {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(this.menuTimer);
+    this.menuTimer = setTimeout(() => {
+      if (menu.isConnected) menu.hidePopover();
+      this.openedByHover = false;
+    }, 200);
+  }
+
+  /** A click right after the hover would close the menu that has just opened */
+  protected keepMenuOpen(event: MouseEvent): void {
+    // Keyboard clicks have no detail
+    if (this.openedByHover && event.detail > 0) event.preventDefault();
+  }
+
   protected logout(): void {
     this.authService.logout().subscribe();
   }

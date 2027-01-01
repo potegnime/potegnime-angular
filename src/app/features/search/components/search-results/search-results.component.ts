@@ -10,6 +10,7 @@ import { SearchResponse, Torrent } from '@features/search/models/torrent.interfa
 import { SortColumn, SortService } from '@features/search/services/sort/sort.service';
 import { TorrentFileDownloadService } from '@features/search/services/torrent-file-download/torrent-file-download.service';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
+import { TorrentLogoPipe } from '@shared/pipes/torrent-logo.pipe';
 import { TorrentSourcePipe } from '@shared/pipes/torrent-source.pipe';
 import { SearchHelpComponent } from '@features/search/components/help/search-help.component';
 import { SearchBarSearchComponent } from '@features/search/components/search-bar-search/search-bar-search.component';
@@ -37,6 +38,7 @@ const LOADING: SearchState = { status: 'loading', torrents: [] };
     SearchBarSearchComponent,
     SearchHelpComponent,
     LoadingSpinnerComponent,
+    TorrentLogoPipe,
     TorrentSourcePipe,
     DatePipe,
     IconComponent,
