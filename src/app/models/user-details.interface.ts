@@ -4,5 +4,7 @@ export interface UserDetails {
   joined: string;
   role: 'user' | 'uploader' | 'admin';
   hasPfp?: boolean;
+  bio?: string | null;
+  country?: string | null;
   // uploaderRequestStatus?: string;
 }

@@ -44,6 +44,8 @@ export class SearchHelpComponent {
     { label: 'The Pirate Bay', url: 'https://thepiratebay.org/' },
     { label: 'YTS', url: 'https://yts.pw/' },
     { label: 'EZTV', url: 'https://eztvx.to/' },
+    { label: 'Nyaa', url: 'https://nyaa.si/' },
+    { label: 'LimeTorrents', url: 'https://www.limetorrents.fun/' },
     { label: 'Torrents.csv', url: 'https://torrents-csv.com/' }
   ];
 

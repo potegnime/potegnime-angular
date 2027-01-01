@@ -1,0 +1,46 @@
+@if (pageCount() > 1) {
+  <nav aria-label="Strani" class="flex items-center justify-center gap-1">
+    @if (page() > 1) {
+      <a
+        routerLink="."
+        [queryParams]="params(page() - 1)"
+        queryParamsHandling="merge"
+        rel="prev"
+        aria-label="Prejšnja stran"
+        [class]="step"
+        class="text-soft hover:bg-white/8 hover:text-ink"
+      >
+        <app-icon name="caret-left" class="size-4" /><span class="max-sm:hidden">Nazaj</span>
+      </a>
+    }
+    @for (item of items(); track $index) {
+      @if (item === null) {
+        <span class="w-6 text-center text-faint sm:w-8" aria-hidden="true">…</span>
+      } @else {
+        <a
+          routerLink="."
+          [queryParams]="params(item)"
+          queryParamsHandling="merge"
+          [attr.aria-label]="'Stran ' + item"
+          [attr.aria-current]="item === page() ? 'page' : null"
+          [class]="step"
+          class="text-soft not-aria-[current=page]:hover:bg-white/8 not-aria-[current=page]:hover:text-ink aria-[current=page]:bg-white aria-[current=page]:text-ground"
+          >{{ item }}</a
+        >
+      }
+    }
+    @if (page() < pageCount()) {
+      <a
+        routerLink="."
+        [queryParams]="params(page() + 1)"
+        queryParamsHandling="merge"
+        rel="next"
+        aria-label="Naslednja stran"
+        [class]="step"
+        class="text-soft hover:bg-white/8 hover:text-ink"
+      >
+        <span class="max-sm:hidden">Naprej</span><app-icon name="caret-right" class="size-4" />
+      </a>
+    }
+  </nav>
+}

@@ -27,6 +27,7 @@
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
             "assets": [
+              "src/_headers",
               "src/favicon.ico",
               "src/icon.svg",
               "src/icon-192.png",

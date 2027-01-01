@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { finalize, switchMap } from 'rxjs';
 
 import { AuthService } from '@features/auth/services/auth/auth.service';
@@ -15,7 +16,8 @@ import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/load
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { ConfirmService } from '@shared/services/confirm/confirm.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
-import { FieldDirective } from '@shared/ui/field.directive';
+import { FieldDirective, SelectDirective } from '@shared/ui/field.directive';
+import { getCountries } from '@shared/helpers/countries';
 
 type FormMessage = { message: string } | null;
 
@@ -30,7 +32,8 @@ type FormMessage = { message: string } | null;
     LoadingSpinnerComponent,
     PasswordFieldComponent,
     ButtonDirective,
-    FieldDirective
+    FieldDirective,
+    SelectDirective
   ]
 })
 export class SettingsPageComponent {
@@ -44,12 +47,17 @@ export class SettingsPageComponent {
 
   protected readonly user = this.applicationDataService.user;
 
-  protected readonly saving = signal<'profile' | 'password' | 'delete' | null>(null);
+  protected readonly saving = signal<'profile' | 'about' | 'password' | 'delete' | null>(null);
   protected readonly profileError = signal<FormMessage>(null);
   protected readonly passwordError = signal<FormMessage>(null);
   protected readonly deleteError = signal<FormMessage>(null);
 
   protected readonly changeUserDataForm = this.formBuilder.group({ username: '', email: '' });
+  protected readonly countries = getCountries();
+  protected readonly bioMaxLength = 1000;
+  protected readonly aboutForm = this.formBuilder.group({ bio: '', country: '' });
+  protected readonly bio = toSignal(this.aboutForm.controls.bio.valueChanges, { initialValue: '' });
+  protected readonly aboutError = signal<FormMessage>(null);
   protected readonly changePasswordForm = this.formBuilder.group({
     oldPassword: '',
     newPassword: '',
@@ -64,6 +72,9 @@ export class SettingsPageComponent {
         // A new picture also reloads the user, keep what is being typed
         if (user && this.changeUserDataForm.pristine) {
           this.changeUserDataForm.setValue({ username: user.username, email: user.email });
+        }
+        if (user && this.aboutForm.pristine) {
+          this.aboutForm.setValue({ bio: user.bio ?? '', country: user.country ?? '' });
         }
       });
     });
@@ -103,6 +114,30 @@ export class SettingsPageComponent {
         },
         error: (error) => {
           if (error.status === 409) this.profileError.set({ message: error.error.message });
+        }
+      });
+  }
+
+  protected onAboutSubmit(): void {
+    if (this.saving()) return;
+
+    this.saving.set('about');
+    this.aboutError.set(null);
+    this.userService
+      .updateProfile(this.aboutForm.getRawValue())
+      .pipe(
+        switchMap(() => {
+          this.aboutForm.markAsPristine();
+          return this.applicationDataService.fetchApplicationData();
+        }),
+        finalize(() => this.saving.set(null))
+      )
+      .subscribe({
+        next: () => this.toastService.showSuccess('Profil uspešno posodobljen'),
+        error: (error) => {
+          if (error.status === 400 && error.error?.message) {
+            this.aboutError.set({ message: error.error.message });
+          }
         }
       });
   }

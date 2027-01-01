@@ -33,12 +33,38 @@ export class SortService {
     });
   }
 
+  /** Default order: titles with all searched words first, then the ones with more seeds */
+  public rank(torrents: Torrent[], query: string): Torrent[] {
+    const searched = this.words(query);
+    const ranked = torrents.map((torrent) => {
+      const title = new Set(this.words(torrent.title));
+      return {
+        torrent,
+        matches: searched.every((word) => title.has(word)),
+        seeds: parseInt(String(torrent.seeds)) || 0
+      };
+    });
+    return ranked
+      .sort((a, b) => Number(b.matches) - Number(a.matches) || b.seeds - a.seeds)
+      .map(({ torrent }) => torrent);
+  }
+
   /** "1.4 GB" and "1.4 GiB" to bytes, NaN when unknown */
   public parseSize(size: string | undefined): number {
     const match = /^([\d.,]+)\s*([KMGTP]?)i?B/i.exec(size ?? '');
     if (!match) return NaN;
     return (
       parseFloat(match[1].replaceAll(',', '')) * 1024 ** UNITS.indexOf(`${match[2].toUpperCase()}B`)
+    );
+  }
+
+  private words(text: string): string[] {
+    return (
+      text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f'’]/g, '')
+        .match(/[\p{L}\p{N}]+/gu) ?? []
     );
   }
 

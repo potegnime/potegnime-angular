@@ -1,0 +1,8 @@
+# File names have a hash of the content, so browsers do not have to ask for them on every page change.
+# Not longer than a day: for a missing file Cloudflare Pages answers with index.html, which must not stay in cache.
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/media/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

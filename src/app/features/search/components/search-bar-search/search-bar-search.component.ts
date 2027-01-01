@@ -87,7 +87,11 @@ export class SearchBarSearchComponent {
   }
 
   private update(queryParams: Record<string, string | null>): void {
-    this.router.navigate(['/search'], { queryParams, queryParamsHandling: 'merge' });
+    // Other results, so start on the first page again
+    this.router.navigate(['/search'], {
+      queryParams: { ...queryParams, page: null },
+      queryParamsHandling: 'merge'
+    });
   }
 
   protected translate(string: string): string {

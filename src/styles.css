@@ -65,3 +65,9 @@
   --tw-prose-hr: var(--color-line);
   --tw-prose-code: var(--color-ink);
 }
+
+/* Pages change quickly, the default fade of 250 ms feels like waiting */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 120ms;
+}

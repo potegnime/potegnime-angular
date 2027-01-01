@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { UpdateUserDto } from '@features/user/models/update-user.interface';
+import { UpdateProfileDto } from '@features/user/models/update-profile.interface';
 import { SetPfpDto } from '@features/user/models/update-pfp.interface';
 import { UpdatePasswordDto } from '@features/user/models/update-password.interface';
 import { DeleteProfileDto } from '@features/user/models/delete-profile.interface';
@@ -39,6 +40,10 @@ export class UserService extends BaseHttpService {
 
   public updateUser(updateUserDto: UpdateUserDto): Observable<JwtTokenResponse> {
     return this.postJson<UpdateUserDto, JwtTokenResponse>(`user/updateUser`, updateUserDto);
+  }
+
+  public updateProfile(updateProfileDto: UpdateProfileDto): Observable<void> {
+    return this.postJson<UpdateProfileDto, void>(`user/updateProfile`, updateProfileDto);
   }
 
   public setPfp(setPfpDto: SetPfpDto): Observable<JwtTokenResponse> {

@@ -13,7 +13,7 @@
     />
     <div class="min-w-0">
       <h1 class="text-4xl font-semibold tracking-[-0.03em] wrap-anywhere sm:text-6xl">{{ user.username }}</h1>
-      <dl class="mt-6 flex gap-12">
+      <dl class="mt-6 flex flex-wrap gap-x-12 gap-y-5">
         <div>
           <dt class="text-sm text-faint">Vloga</dt>
           <dd class="mt-1 font-medium">{{ role() }}</dd>
@@ -22,9 +22,25 @@
           <dt class="text-sm text-faint">Član od</dt>
           <dd class="mt-1 font-medium">{{ user.joined | date: 'd. M. y' }}</dd>
         </div>
+        @if (country(); as country) {
+          <div>
+            <dt class="text-sm text-faint">Država</dt>
+            <dd class="mt-1 font-medium">{{ country }}</dd>
+          </div>
+        }
       </dl>
     </div>
   </div>
+  @if (user.bio) {
+    <section class="mt-10 max-w-prose" aria-labelledby="o-meni">
+      <h2 id="o-meni" class="text-lg font-semibold">O meni</h2>
+      <p class="mt-2 leading-relaxed wrap-anywhere whitespace-pre-line text-soft">{{ user.bio }}</p>
+    </section>
+  } @else if (isMyPage()) {
+    <a routerLink="/settings" class="mt-10 inline-block text-soft underline underline-offset-4 hover:text-ink"
+      >Dodajte opis profila</a
+    >
+  }
 } @else {
   <div class="flex animate-pulse items-center gap-10 pt-10" role="status" aria-label="Nalaganje">
     <div class="size-32 rounded-3xl bg-white/8 sm:size-48"></div>

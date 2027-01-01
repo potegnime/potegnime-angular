@@ -14,6 +14,7 @@ import { TorrentSourcePipe } from '@shared/pipes/torrent-source.pipe';
 import { SearchHelpComponent } from '@features/search/components/help/search-help.component';
 import { SearchBarSearchComponent } from '@features/search/components/search-bar-search/search-bar-search.component';
 import { ToastService } from '@core/services/toast/toast.service';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { plural } from '@shared/helpers/plural';
 import { ButtonDirective } from '@shared/ui/button.directive';
@@ -23,6 +24,8 @@ interface SearchState {
   torrents: Torrent[];
   message?: string;
 }
+
+const PAGE_SIZE = 25;
 
 const IDLE: SearchState = { status: 'idle', torrents: [] };
 const LOADING: SearchState = { status: 'loading', torrents: [] };
@@ -37,6 +40,7 @@ const LOADING: SearchState = { status: 'loading', torrents: [] };
     TorrentSourcePipe,
     DatePipe,
     IconComponent,
+    PaginationComponent,
     ButtonDirective
   ],
   // Fills the page, so the help stays at the bottom
@@ -75,7 +79,10 @@ export class SearchResultsComponent {
       switchMap(({ attempt, ...request }): Observable<SearchState> => {
         if (!request.query) return of(IDLE);
         return this.searchService.searchTorrents(request).pipe(
-          map((response): SearchState => ({ status: 'ready', torrents: this.flatten(response) })),
+          map((response): SearchState => ({
+            status: 'ready',
+            torrents: this.sortService.rank(this.flatten(response), request.query)
+          })),
           catchError((error: HttpErrorResponse) => of(this.toErrorState(error))),
           startWith(LOADING)
         );
@@ -86,6 +93,15 @@ export class SearchResultsComponent {
 
   protected readonly torrents = computed(() =>
     this.sortService.sort(this.search().torrents, this.sort())
+  );
+  // All results arrive together, so paging and sorting do not need new requests
+  protected readonly pageCount = computed(() => Math.ceil(this.torrents().length / PAGE_SIZE));
+  protected readonly page = computed(() => {
+    const page = parseInt(this.params().get('page') ?? '') || 1;
+    return Math.max(1, Math.min(page, this.pageCount()));
+  });
+  protected readonly visibleTorrents = computed(() =>
+    this.torrents().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE)
   );
   protected readonly countLabel = computed(() => {
     const count = this.torrents().length;
@@ -120,7 +136,7 @@ export class SearchResultsComponent {
     const direction = this.sort() === `${column}-${first}` ? second : first;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { sort: `${column}-${direction}` },
+      queryParams: { sort: `${column}-${direction}`, page: null },
       queryParamsHandling: 'merge',
       replaceUrl: true
     });
@@ -134,6 +150,10 @@ export class SearchResultsComponent {
         return 'https://yts.pw/';
       case 'eztv':
         return 'https://eztvx.to/';
+      case 'nyaa':
+        return 'https://nyaa.si/';
+      case 'limetorrents':
+        return 'https://www.limetorrents.fun/';
       case 'torrentscsv':
         return 'https://torrents-csv.com/';
       default:

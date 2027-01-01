@@ -49,6 +49,19 @@ describe('SortService', () => {
     expect(titles(torrents, 'seed-desc')).toEqual(['b', 'a', '?']);
   });
 
+  it('should rank titles with all words first, then by seeds', () => {
+    const torrents = [
+      torrent('Microsoft Office', { seeds: '900' }),
+      torrent('The.Office.US.S01', { seeds: '40' }),
+      torrent('Thé Office S02', { seeds: '100' })
+    ];
+    expect(service.rank(torrents, 'the office').map((t) => t.title)).toEqual([
+      'Thé Office S02',
+      'The.Office.US.S01',
+      'Microsoft Office'
+    ]);
+  });
+
   it('should keep the original order by default and never change the input', () => {
     const torrents = [torrent('b'), torrent('a')];
     expect(titles(torrents, 'default')).toEqual(['b', 'a']);

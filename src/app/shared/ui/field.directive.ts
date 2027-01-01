@@ -1,11 +1,11 @@
 import { Directive } from '@angular/core';
 
-/** Shared look for text inputs: `<input uiField>` */
+/** Shared look for text inputs: `<input uiField>` and `<textarea uiField>` */
 @Directive({
-  selector: 'input[uiField]',
+  selector: 'input[uiField], textarea[uiField]',
   host: {
     class:
-      'h-12 w-full rounded-xl border border-line bg-white/5 px-4 text-base text-ink transition duration-200 ease-out placeholder:text-faint hover:border-white/20 focus:border-accent focus:bg-white/8 focus:outline-none disabled:opacity-50'
+      'min-h-12 w-full rounded-xl border border-line bg-white/5 px-4 text-base text-ink transition duration-200 ease-out placeholder:text-faint hover:border-white/20 focus:border-accent focus:bg-white/8 focus:outline-none disabled:opacity-50'
   }
 })
 export class FieldDirective {}

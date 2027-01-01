@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { EMPTY, catchError, map, switchMap } from 'rxjs';
 
@@ -8,13 +8,14 @@ import { UserService } from '@features/user/services/user/user.service';
 import { SudoNavComponent } from '@features/sudo/components/sudo-nav/sudo-nav.component';
 import { UserModel } from '@models/user.interface';
 import { GetUserModel } from '@models/get-user.interface';
+import { countryName } from '@shared/helpers/countries';
 import { APP_CONSTANTS } from '@constants/constants';
 import { ApplicationDataService } from '@core/services/application-data/application-data.service';
 
 @Component({
   selector: 'app-user-page',
   templateUrl: './user-page.component.html',
-  imports: [SudoNavComponent, DatePipe]
+  imports: [SudoNavComponent, DatePipe, RouterLink]
 })
 export class UserPageComponent {
   private readonly router = inject(Router);
@@ -45,6 +46,11 @@ export class UserPageComponent {
       default:
         return 'Uporabnik';
     }
+  });
+
+  protected readonly country = computed(() => {
+    const code = this.user()?.country;
+    return code ? countryName(code) : null;
   });
 
   constructor() {

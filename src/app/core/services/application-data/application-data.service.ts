@@ -25,7 +25,9 @@ export class ApplicationDataService extends BaseHttpService {
           email: data.user.email,
           role: data.user.role,
           joined: data.user.joined,
-          hasPfp: data.user.hasPfp ?? false
+          hasPfp: data.user.hasPfp ?? false,
+          bio: data.user.bio ?? null,
+          country: data.user.country ?? null
         };
         this.userSubject.next(user);
       })

@@ -1,8 +1,10 @@
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
+  PreloadAllModules,
   provideRouter,
   withInMemoryScrolling,
+  withPreloading,
   withViewTransitions
 } from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -18,6 +20,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(
       routes,
+      // Code of all pages loads in the background, so a click does not have to wait for it
+      withPreloading(PreloadAllModules),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
       withViewTransitions({
         skipInitialTransition: true,

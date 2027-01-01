@@ -34,6 +34,9 @@ export class SearchBarComponent {
       return;
     }
     // On the search page this keeps the selected source, category and sort
-    this.router.navigate(['/search'], { queryParams: { q }, queryParamsHandling: 'merge' });
+    this.router.navigate(['/search'], {
+      queryParams: { q, page: null },
+      queryParamsHandling: 'merge'
+    });
   }
 }

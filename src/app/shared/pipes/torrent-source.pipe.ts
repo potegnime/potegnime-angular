@@ -13,6 +13,10 @@ export class TorrentSourcePipe implements PipeTransform {
         return 'YTS';
       case 'eztv':
         return 'EZTV';
+      case 'nyaa':
+        return 'Nyaa';
+      case 'limetorrents':
+        return 'LimeTorrents';
       case 'torrentscsv':
         return 'Torrents.csv';
     }

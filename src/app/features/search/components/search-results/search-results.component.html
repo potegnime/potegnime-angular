@@ -39,7 +39,12 @@
         </h2>
         <p class="mt-2 max-w-prose text-soft">Poskusite z angleškim naslovom, krajšim izrazom ali izberite drug vir.</p>
       } @else {
-        <p class="mb-2 wrap-anywhere text-soft">{{ countLabel() }} za »{{ query() }}«</p>
+        <p class="mb-2 wrap-anywhere text-soft">
+          {{ countLabel() }} za »{{ query() }}«
+          @if (pageCount() > 1) {
+            <span class="whitespace-nowrap text-faint"> · stran {{ page() }} od {{ pageCount() }}</span>
+          }
+        </p>
         <table class="w-full table-fixed border-collapse max-lg:block">
           <thead class="max-lg:sr-only">
             <tr class="border-b border-line">
@@ -67,7 +72,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-line max-lg:block">
-            @for (torrent of torrents(); track $index) {
+            @for (torrent of visibleTorrents(); track torrent) {
               <tr class="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:py-4">
                 <td class="py-4 pr-6 max-lg:w-full max-lg:p-0">
                   <p class="line-clamp-2 leading-snug font-medium wrap-anywhere" [title]="torrent.title">
@@ -134,6 +139,7 @@
             }
           </tbody>
         </table>
+        <app-pagination class="mt-8 block" [page]="page()" [pageCount]="pageCount()" />
       }
     }
   }
