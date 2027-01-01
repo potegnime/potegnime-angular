@@ -29,7 +29,7 @@
     <button
       type="button"
       uiButton="secondary"
-      class="group h-10! rounded-full! px-4! text-sm! max-lg:order-last"
+      class="h-10! rounded-full! px-4! text-sm! max-lg:order-last"
       [class.max-sm:hidden]="categories().length > 1"
       [attr.aria-busy]="isLoadingRandom()"
       (click)="searchRandomTitle()"
@@ -37,10 +37,7 @@
       @if (isLoadingRandom()) {
         <app-loading-spinner />
       } @else {
-        <app-icon
-          name="dice"
-          class="size-4.5 text-accent transition-transform duration-300 ease-out motion-safe:group-hover:rotate-90"
-        />
+        <app-icon name="shuffle" class="size-4.5" />
       }
       Preseneti me
     </button>

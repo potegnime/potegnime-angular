@@ -196,7 +196,7 @@ export class SettingsPageComponent {
       .subscribe({
         next: () => {
           this.toastService.showSuccess('Profil uspešno izbrisan');
-          this.authService.unauthorizedHandler();
+          this.authService.leaveSession();
         },
         error: (error) => {
           if (error.status === 403) this.deleteError.set({ message: error.error.message });

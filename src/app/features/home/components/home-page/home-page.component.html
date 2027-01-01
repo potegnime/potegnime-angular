@@ -1,4 +1,7 @@
 <app-home-header [featured]="popular()" />
+@if (saved().length) {
+  <app-movie-shelf heading="Moj seznam" [movies]="saved()" class="mb-20 block" />
+}
 <app-home-torrent
   [popular]="popular()"
   [topRated]="topRated()"

@@ -46,9 +46,8 @@ export const appConfig: ApplicationConfig = {
             return firstValueFrom(applicationDataService.fetchApplicationData());
           })
           .catch(() => {
-            // refresh failed (no valid refresh token or user not authenticated)
-            // expected for unauthenticated users accessing public routes
-            // silently continue - protected routes will redirect via AuthGuard
+            // refresh failed (no valid refresh token), expected for guests
+            // silently continue - protected routes will ask for login via AuthGuard
             return null;
           });
       });

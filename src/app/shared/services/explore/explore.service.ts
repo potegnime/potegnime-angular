@@ -9,7 +9,6 @@ export type ExploreType =
   'now_playing' | 'popular' | 'top_rated' | 'upcoming' | 'trending_movie' | 'trending_tv';
 
 export type ExploreLanguage = 'sl-SI' | 'en-US';
-export type ExploreRegion = 'SI' | 'US';
 
 const CACHE_MS = 10 * 60 * 1000;
 
@@ -28,7 +27,7 @@ export class ExploreService extends BaseHttpService {
     types: T[],
     language: ExploreLanguage,
     page: number,
-    region: ExploreRegion
+    region: string
   ): Observable<Record<T, TmdbMovieResponse[]>> {
     const url = `explore?types=${types.join(',')}&language=${language}&region=${region}&page=${page}`;
     const cached = this.cache.get(url);

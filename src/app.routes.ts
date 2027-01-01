@@ -1,43 +1,29 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from '@core/guards/auth.guard';
-import { LoggedInAuthGuard } from '@core/guards/logged-in-guard.guard';
-import { MaintenanceGuard } from '@core/guards/maintenance.guard';
+import { authDialogGuard } from '@core/guards/auth-dialog.guard';
+import { MaintenanceGuard, publicGuard } from '@core/guards/maintenance.guard';
 
 export const routes: Routes = [
-  // Home module - needs to be defined before Auth module
+  // Home module
   {
     path: '',
     loadChildren: () => import('@features/home/home.routes').then((m) => m.HOME_ROUTES),
-    canActivate: [AuthGuard]
+    canActivate: [publicGuard]
   },
 
-  // Auth module
+  // Login, registration and password reset are a popup (AuthDialogComponent), these addresses only open it
+  { path: 'login', canActivate: [authDialogGuard('login')], children: [] },
+  { path: 'register', canActivate: [authDialogGuard('register')], children: [] },
+  { path: 'forgot-password', canActivate: [authDialogGuard('forgot-password')], children: [] },
+  { path: 'reset-password', canActivate: [authDialogGuard('reset-password')], children: [] },
+
+  // Maintenance
   {
-    path: '',
+    path: 'maintenance',
     loadComponent: () => import('@features/auth/components/auth-page/auth-page.component').then((m) => m.AuthPageComponent),
     children: [
       {
-        path: 'login',
-        loadComponent: () => import('@features/auth/components/login-form/login-form.component').then((m) => m.LoginFormComponent),
-        canActivate: [LoggedInAuthGuard]
-      },
-      {
-        path: 'register',
-        loadComponent: () => import('@features/auth/components/register-form/register-form.component').then((m) => m.RegisterFormComponent),
-        canActivate: [LoggedInAuthGuard]
-      },
-      {
-        path: 'forgot-password',
-        loadComponent: () => import('@features/auth/components/forgot-password-form/forgot-password-form.component').then((m) => m.ForgotPasswordFormComponent),
-        canActivate: [LoggedInAuthGuard]
-      },
-      {
-        path: 'reset-password',
-        loadComponent: () => import('@features/auth/components/reset-password-form/reset-password-form.component').then((m) => m.ResetPasswordFormComponent),
-        canActivate: [LoggedInAuthGuard]
-      },
-      {
-        path: 'maintenance',
+        path: '',
         loadComponent: () => import('@features/auth/components/maintenance/maintenance.component').then((m) => m.MaintenanceComponent),
         canActivate: [MaintenanceGuard]
       }
@@ -48,7 +34,7 @@ export const routes: Routes = [
   {
     path: 'search',
     loadChildren: () => import('@features/search/search.routes').then((m) => m.SEARCH_ROUTES),
-    canActivate: [AuthGuard]
+    canActivate: [publicGuard]
   },
 
   // User module
@@ -58,11 +44,18 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
 
+  // Watchlist module
+  {
+    path: 'watchlist',
+    loadChildren: () => import('@features/watchlist/watchlist.routes').then((m) => m.WATCHLIST_ROUTES),
+    canActivate: [AuthGuard]
+  },
+
   // Recommend module
   {
     path: 'explore',
     loadChildren: () => import('@features/recommend/recommend.routes').then((m) => m.RECOMMEND_ROUTES),
-    canActivate: [AuthGuard]
+    canActivate: [publicGuard]
   },
 
   // Sudo module - guards defined in the module
@@ -78,6 +71,6 @@ export const routes: Routes = [
   {
     path: '**',
     loadComponent: () => import('@shared/components/error/error.component').then((m) => m.ErrorComponent),
-    canActivate: [AuthGuard]
+    canActivate: [publicGuard]
   }
 ];

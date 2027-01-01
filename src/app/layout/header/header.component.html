@@ -1,11 +1,6 @@
 <header class="mx-auto flex h-20 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-  <a [routerLink]="isLoggedIn() ? '/' : '/login'" aria-label="potegni.me, domov" class="-mt-1 mr-4 rounded-md">
+  <a routerLink="/" aria-label="potegni.me, domov" class="-mt-1 mr-4 rounded-md">
     <app-logo class="h-8" />
   </a>
-
-  @if (isLoggedIn()) {
-    <app-nav class="contents" />
-  } @else {
-    <a uiButton="secondary" routerLink="/login" class="ml-auto">Prijava</a>
-  }
+  <app-nav class="contents" />
 </header>

@@ -1,8 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
 import { validateNewPassword } from '@features/auth/helpers/password-helper';
@@ -24,11 +24,11 @@ import { FieldDirective } from '@shared/ui/field.directive';
     FieldDirective
   ]
 })
-export class ResetPasswordFormComponent implements OnInit {
+export class ResetPasswordFormComponent {
   private readonly authService = inject(AuthService);
+  protected readonly authDialog = inject(AuthDialogService);
   private readonly toastService = inject(ToastService);
-  private readonly router = inject(Router);
-  private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  private readonly token = this.authDialog.resetToken;
 
   protected readonly resetPasswordForm = inject(NonNullableFormBuilder).group({
     password: '',
@@ -36,11 +36,6 @@ export class ResetPasswordFormComponent implements OnInit {
   });
   protected readonly error = signal<{ message: string } | null>(null);
   protected readonly isSubmitting = signal(false);
-
-  public ngOnInit(): void {
-    // No need to display toast here, the only way to get to this page is through email link
-    if (!this.token) this.router.navigate(['/']);
-  }
 
   protected onSubmit(): void {
     if (this.isSubmitting() || !this.token) return;
@@ -61,13 +56,13 @@ export class ResetPasswordFormComponent implements OnInit {
             'Lahko se prijavite z novim geslom',
             'Geslo uspešno posodobljeno'
           );
-          this.router.navigate(['/login']);
+          this.authDialog.show('login');
         },
         error: (err) => {
-          if (err.error?.message && err.error.errorCode == 1) {
-            this.toastService.showError(err.error.message);
-          }
-          this.router.navigate(['/']);
+          const message = err.error?.errorCode == 1 ? err.error.message : null;
+          this.error.set({
+            message: message ?? 'Gesla ni bilo mogoče posodobiti. Poskusite znova.'
+          });
         }
       });
   }

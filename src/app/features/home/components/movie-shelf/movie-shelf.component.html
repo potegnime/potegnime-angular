@@ -2,7 +2,7 @@
   <div class="mb-6 flex items-center gap-1">
     <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ heading() }}</h2>
     <a
-      routerLink="/explore"
+      [routerLink]="section() ? '/explore' : '/watchlist'"
       [queryParams]="{ s: section() }"
       class="mr-2 ml-auto text-sm font-medium text-soft transition-colors hover:text-ink"
       [attr.aria-label]="'Ogled vseh: ' + heading()"
@@ -30,7 +30,7 @@
     #track
     class="-mx-4 flex snap-x scroll-px-4 scrollbar-none gap-4 overflow-x-auto scroll-smooth px-4 py-2 motion-reduce:scroll-auto sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
   >
-    @for (movie of movies(); track movie.title) {
+    @for (movie of movies(); track movie.type + movie.id) {
       <app-movie-card [movie]="movie" class="w-36 shrink-0 snap-start sm:w-44" />
     } @empty {
       @for (card of skeleton; track card) {

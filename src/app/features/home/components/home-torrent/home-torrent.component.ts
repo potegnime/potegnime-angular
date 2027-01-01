@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { MovieShelfComponent } from '@features/home/components/movie-shelf/movie-shelf.component';
 import { TmdbMovieResponse } from '@models/tmdb-movie-response.interface';
+import { SaveButtonComponent } from '@shared/components/save-button/save-button.component';
 import { tmdbImage } from '@shared/helpers/tmdb-image';
 import { AmbientService } from '@shared/services/ambient/ambient.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
@@ -10,7 +11,7 @@ import { ButtonDirective } from '@shared/ui/button.directive';
 @Component({
   selector: 'app-home-torrent',
   templateUrl: './home-torrent.component.html',
-  imports: [RouterLink, MovieShelfComponent, ButtonDirective]
+  imports: [RouterLink, MovieShelfComponent, SaveButtonComponent, ButtonDirective]
 })
 export class HomeTorrentComponent {
   private readonly ambient = inject(AmbientService);

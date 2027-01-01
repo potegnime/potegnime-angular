@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { CanActivate, CanActivateFn, Router } from '@angular/router';
 import { underMaintenance } from 'src/environment';
 
 @Injectable({
@@ -16,3 +16,7 @@ export class MaintenanceGuard implements CanActivate {
     return true;
   }
 }
+
+/** Pages that are open to everybody, except during maintenance */
+export const publicGuard: CanActivateFn = () =>
+  !underMaintenance || inject(Router).createUrlTree(['/maintenance']);

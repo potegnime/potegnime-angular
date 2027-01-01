@@ -175,3 +175,50 @@
     }
   }
 }
+
+/* Login popup. Open state, then how it appears and how it goes away ([data-closing], set by AuthDialogComponent) */
+.auth-dialog {
+  overscroll-behavior: contain;
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: oklch(0 0 0 / 0.6);
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  &[data-closing],
+  &[data-closing]::backdrop {
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+
+  @starting-style {
+    &[open],
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-closing] {
+      transform: translateY(0.5rem) scale(0.97);
+    }
+
+    @starting-style {
+      &[open] {
+        transform: translateY(1rem) scale(0.96);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::backdrop {
+      transition-duration: 100ms;
+    }
+  }
+}

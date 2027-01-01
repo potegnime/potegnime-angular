@@ -20,12 +20,11 @@
       </div>
       <ol class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
         @for (movie of topRated().slice(0, 9); track movie.title; let i = $index) {
-          <li>
+          <li class="group/row relative" (mouseenter)="light(movie)">
             <a
               routerLink="/search"
               [queryParams]="{ q: movie.title }"
-              class="group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/6"
-              (mouseenter)="light(movie)"
+              class="group -mx-3 flex items-center gap-4 rounded-2xl p-3 pr-14 transition-colors group-hover/row:bg-white/6"
               (focus)="light(movie)"
             >
               <span class="w-5 text-right text-lg font-medium text-faint tabular-nums">{{ i + 1 }}</span>
@@ -44,6 +43,7 @@
                 <span class="mt-1 block truncate text-sm text-faint">{{ movie.genres.join(', ') }}</span>
               </span>
             </a>
+            <app-save-button [movie]="movie" class="absolute top-1/2 right-0 -translate-y-1/2" />
           </li>
         } @empty {
           @for (row of skeleton; track row) {

@@ -210,9 +210,11 @@ export class SearchResultsComponent {
           a.click();
           window.URL.revokeObjectURL(url);
         },
-        error: () => {
+        error: (error: HttpErrorResponse) => {
           this.toastService.showError(
-            'Prosimo uporabite magnet link',
+            error.status === 429
+              ? 'Preveč prenosov naenkrat. Počakajte minuto ali se prijavite.'
+              : 'Prosimo uporabite magnet link',
             'Prenos .torrent datoteke ni uspel'
           );
         }
@@ -232,6 +234,8 @@ export class SearchResultsComponent {
     let message = 'Iskanje ni uspelo. Poskusite znova.';
     if (error.status === 503)
       message = 'Storitev trenutno ni na voljo. Poskusite znova čez nekaj minut.';
+    else if (error.status === 429)
+      message = 'Preveč iskanj naenkrat. Počakajte minuto ali se prijavite.';
     else if (error.status === 400 && error.error?.errorCode == 1 && error.error.message) {
       message = error.error.message;
     }

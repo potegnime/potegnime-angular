@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { APP_CONSTANTS } from '@constants/constants';
 import { UserService } from '@features/user/services/user/user.service';
@@ -17,6 +18,7 @@ import { SearchBarComponent } from '@shared/components/search-bar/search-bar.com
 })
 export class NavComponent {
   private readonly authService = inject(AuthService);
+  protected readonly authDialog = inject(AuthDialogService);
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
 
@@ -29,7 +31,7 @@ export class NavComponent {
   });
 
   protected readonly menuItem =
-    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] font-medium text-soft transition-colors hover:bg-white/8 hover:text-ink';
+    'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[0.9375rem] font-medium text-soft transition-colors hover:bg-white/8 hover:text-ink';
   protected readonly tabItem =
     'flex flex-col items-center gap-1 pt-2.5 pb-2 text-xs font-medium transition-colors not-[.text-ink]:text-faint';
 
@@ -44,8 +46,8 @@ export class NavComponent {
     () => '/' + (this.url().root.children['primary']?.segments.join('/') ?? '')
   );
 
-  /** Home and search have their own, larger search field. */
-  protected readonly showSearch = computed(() => !['/', '/search'].includes(this.path()));
+  /** The search page has its own, larger search field */
+  protected readonly showSearch = computed(() => this.path() !== '/search');
 
   private readonly exploreSection = computed(() =>
     this.path() === '/explore' ? (this.url().queryParams['s'] ?? 'popular') : null
@@ -60,6 +62,8 @@ export class NavComponent {
       { label: 'Kmalu v kinu', section: 'upcoming', active: isUpcoming }
     ];
   });
+
+  protected readonly isWatchlist = computed(() => this.path() === '/watchlist');
 
   private menuTimer: ReturnType<typeof setTimeout> | undefined;
   private openedByHover = false;

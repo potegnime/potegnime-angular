@@ -14,8 +14,8 @@ export class MovieShelfComponent {
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
 
   public readonly heading = input.required<string>();
-  /** Section id on the explore page */
-  public readonly section = input.required<string>();
+  /** Section id on the explore page, without it the shelf shows the watchlist */
+  public readonly section = input<string>();
   public readonly movies = input<TmdbMovieResponse[]>([]);
 
   protected readonly skeleton = Array.from({ length: 8 }, (_, i) => i);

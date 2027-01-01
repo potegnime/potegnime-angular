@@ -6,7 +6,16 @@ import {
   HttpInterceptor,
   HttpErrorResponse
 } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject, switchMap, catchError, filter, take } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  finalize,
+  map,
+  of,
+  shareReplay,
+  switchMap,
+  throwError
+} from 'rxjs';
 
 import { TokenService } from '@core/services/token/token.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
@@ -16,94 +25,62 @@ export class ApiInterceptor implements HttpInterceptor {
   private readonly tokenService = inject(TokenService);
   private readonly authService = inject(AuthService);
 
-  private isRefreshing = false;
-  private refreshTokenSubject: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(
-    null
-  );
+  /** Refresh in progress, shared by all requests that wait for a new token */
+  private refreshing: Observable<string | undefined> | undefined;
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.tokenService.getToken();
-    let clonedRequest = request.clone({
-      withCredentials: true,
-      headers: token ? request.headers.set('Authorization', `Bearer ${token}`) : request.headers
-    });
 
-    return next.handle(clonedRequest).pipe(
+    return next.handle(this.authorize(request, token)).pipe(
       catchError((err: HttpErrorResponse) => {
-        // Don't try to refresh on login or register failures
-        if (
-          err.status === 401 &&
-          !request.url.includes('/auth/login') &&
-          !request.url.includes('/auth/register')
-        ) {
-          return this.handle401(clonedRequest, next);
+        // For login, register and refresh 401 is the answer. Logout needs a valid token like everything else.
+        const isLogout = request.url.includes('/auth/logout');
+        if (err.status !== 401 || (request.url.includes('/auth/') && !isLogout)) {
+          return throwError(() => err);
         }
-        return throwError(() => err);
+        if (!token) return this.loginRequired(err);
+
+        return this.refresh().pipe(
+          // Without a new token the request is repeated as a guest, most of the site works that way
+          switchMap((newToken) =>
+            next
+              .handle(this.authorize(request, newToken))
+              .pipe(
+                catchError((retryErr: HttpErrorResponse) =>
+                  retryErr.status === 401 && !newToken && !isLogout
+                    ? this.loginRequired(retryErr)
+                    : throwError(() => retryErr)
+                )
+              )
+          )
+        );
       })
     );
   }
 
-  private handle401(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (request.url.includes('/auth/refresh')) {
-      const error = new HttpErrorResponse({
-        error: 'Refresh token invalid or expired',
-        status: 401,
-        statusText: 'Unauthorized'
-      });
-      return throwError(() => error);
-    }
+  private authorize(request: HttpRequest<any>, token: string | undefined): HttpRequest<any> {
+    return request.clone({
+      withCredentials: true,
+      headers: token ? request.headers.set('Authorization', `Bearer ${token}`) : request.headers
+    });
+  }
 
-    if (!this.isRefreshing) {
-      this.isRefreshing = true;
-      this.refreshTokenSubject.next(null);
+  private loginRequired(err: HttpErrorResponse): Observable<never> {
+    this.authService.requireLogin();
+    return throwError(() => err);
+  }
 
-      return this.authService.refreshToken().pipe(
-        switchMap((res) => {
-          this.isRefreshing = false;
-
-          if (!res || !res.accessToken) {
-            this.authService.unauthorizedHandler();
-            const error = new HttpErrorResponse({
-              error: 'Failed to refresh token',
-              status: 401,
-              statusText: 'Unauthorized'
-            });
-            return throwError(() => error);
-          }
-
-          this.tokenService.setToken(res.accessToken);
-          this.refreshTokenSubject.next(res.accessToken);
-
-          const retryReq = request.clone({
-            headers: request.headers.set('Authorization', `Bearer ${res.accessToken}`)
-          });
-          return next.handle(retryReq);
-        }),
-        catchError((err) => {
-          this.isRefreshing = false;
-          this.authService.unauthorizedHandler();
-          if (err instanceof HttpErrorResponse) {
-            return throwError(() => err);
-          }
-          const error = new HttpErrorResponse({
-            error: err.message || 'Unauthorized',
-            status: 401,
-            statusText: 'Unauthorized'
-          });
-          return throwError(() => error);
-        })
-      );
-    } else {
-      return this.refreshTokenSubject.pipe(
-        filter((token) => token != null),
-        take(1),
-        switchMap((token) => {
-          const retryReq = request.clone({
-            headers: request.headers.set('Authorization', `Bearer ${token!}`)
-          });
-          return next.handle(retryReq);
-        })
-      );
-    }
+  /** New token, or undefined when the session is over */
+  private refresh(): Observable<string | undefined> {
+    this.refreshing ??= this.authService.refreshToken().pipe(
+      map((res) => res.accessToken),
+      catchError(() => {
+        this.authService.clearSession();
+        return of(undefined);
+      }),
+      finalize(() => (this.refreshing = undefined)),
+      shareReplay(1)
+    );
+    return this.refreshing;
   }
 }

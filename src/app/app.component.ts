@@ -3,6 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 
+import { AuthDialogComponent } from '@features/auth/components/auth-dialog/auth-dialog.component';
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { HeaderComponent } from '@layout/header/header.component';
 import { FooterComponent } from '@layout/footer/footer.component';
@@ -20,6 +22,7 @@ import { underMaintenance } from 'src/environment';
     FooterComponent,
     RouterOutlet,
     AmbientComponent,
+    AuthDialogComponent,
     ConfirmDialogComponent,
     ToastsComponent
   ]
@@ -27,6 +30,7 @@ import { underMaintenance } from 'src/environment';
 export class AppComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  protected readonly authDialog = inject(AuthDialogService);
   private readonly ambientService = inject(AmbientService);
 
   private readonly path = toSignal(
@@ -36,19 +40,17 @@ export class AppComponent {
     )
   );
 
-  /** Auth pages own the whole screen, without the header and footer. */
+  /** The maintenance page owns the whole screen, without the header and footer. */
   protected readonly isStandalone = computed(() => {
     const path = this.path();
-    return (
-      !path ||
-      ['/login', '/register', '/forgot-password', '/reset-password', '/maintenance'].includes(path)
-    );
+    return !path || path === '/maintenance';
   });
 
   constructor() {
     // Only pages with posters are lit
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      if (!['/', '/explore', '/search'].includes(this.path() ?? '')) this.ambientService.clear();
+      if (!['/', '/explore', '/search', '/watchlist'].includes(this.path() ?? ''))
+        this.ambientService.clear();
     });
 
     if (underMaintenance) {

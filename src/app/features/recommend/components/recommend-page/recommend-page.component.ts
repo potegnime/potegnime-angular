@@ -10,14 +10,26 @@ import {
   SegmentedOption
 } from '@shared/components/segmented/segmented.component';
 import { SlidingPillComponent } from '@shared/components/sliding-pill/sliding-pill.component';
+import { countryName, flagUrl } from '@shared/helpers/countries';
 import { AmbientService } from '@shared/services/ambient/ambient.service';
 import {
   ExploreLanguage,
-  ExploreRegion,
   ExploreService,
   ExploreType
 } from '@shared/services/explore/explore.service';
 import { ButtonDirective } from '@shared/ui/button.directive';
+import { SelectDirective } from '@shared/ui/field.directive';
+
+// Countries with enough cinema releases on TMDB. Slovenia first, the rest in alphabetical order.
+const REGION_CODES = 'AT AU CA CZ DE ES FR GB HR HU IN IT JP KR NL PL RS SE US'.split(' ');
+// The official names are too long for the field
+const SHORT_NAMES: Record<string, string> = { US: 'ZDA', GB: 'Velika Britanija' };
+const REGIONS = [
+  { code: 'SI', name: countryName('SI') },
+  ...REGION_CODES.map((code) => ({ code, name: SHORT_NAMES[code] ?? countryName(code) })).sort(
+    (a, b) => a.name.localeCompare(b.name, 'sl')
+  )
+];
 
 type Sections = Record<ExploreType, TmdbMovieResponse[]>;
 
@@ -29,7 +41,8 @@ type Sections = Record<ExploreType, TmdbMovieResponse[]>;
     MovieCardComponent,
     SegmentedComponent,
     SlidingPillComponent,
-    ButtonDirective
+    ButtonDirective,
+    SelectDirective
   ]
 })
 export class RecommendPageComponent {
@@ -51,13 +64,11 @@ export class RecommendPageComponent {
     { value: 'en-US', label: 'Angleško' },
     { value: 'sl-SI', label: 'Slovensko' }
   ];
-  protected readonly regions: SegmentedOption<ExploreRegion>[] = [
-    { value: 'SI', label: 'Slovenija' },
-    { value: 'US', label: 'ZDA' }
-  ];
+  protected readonly regions = REGIONS;
+  protected readonly flagUrl = flagUrl;
 
   protected readonly language = signal<ExploreLanguage>('en-US');
-  protected readonly region = signal<ExploreRegion>('SI');
+  protected readonly region = signal(REGIONS[0].code);
   private readonly attempt = signal(0);
 
   private readonly sectionId = toSignal(

@@ -1,0 +1,167 @@
+<h1 class="pt-8 text-4xl font-semibold tracking-[-0.03em] sm:pt-12 sm:text-6xl">Moj seznam</h1>
+
+<div class="relative mt-7 max-w-2xl" role="search">
+  <app-icon name="search" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-faint" />
+  <input
+    uiField
+    type="text"
+    class="px-12!"
+    aria-label="Dodaj film ali serijo"
+    placeholder="Dodaj film ali serijo …"
+    autocomplete="off"
+    spellcheck="false"
+    maxlength="100"
+    [value]="query()"
+    (input)="query.set($any($event.target).value)"
+    (keydown.escape)="query.set('')"
+  />
+  @if (query()) {
+    <button
+      type="button"
+      aria-label="Počisti iskanje"
+      class="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-faint transition-colors hover:text-ink"
+      (click)="query.set('')"
+    >
+      <app-icon name="x" />
+    </button>
+  }
+</div>
+
+<div class="mt-8">
+  @if (search().status !== 'idle') {
+    <section aria-label="Rezultati iskanja" aria-live="polite">
+      @switch (search().status) {
+        @case ('loading') {
+          <ng-container [ngTemplateOutlet]="loading" />
+        }
+        @case ('error') {
+          <p class="text-lg text-soft">Iskanje ni uspelo. Poskusite znova.</p>
+        }
+        @default {
+          <div [class]="grid">
+            @for (movie of search().results; track movie.type + movie.id) {
+              <app-movie-card [movie]="movie" showSave showType />
+            } @empty {
+              <p class="col-span-full text-lg text-soft">
+                Ni zadetkov za »{{ query().trim() }}«. Poskusite z angleškim naslovom.
+              </p>
+            }
+          </div>
+        }
+      }
+    </section>
+  } @else if (watchlist.items().length) {
+    <div class="mb-8 flex flex-wrap items-center gap-2">
+      <app-segmented label="Seznam" [options]="tabs()" [(value)]="tab" />
+      <div class="flex gap-2 sm:ml-auto">
+        @if (todo().length > 1) {
+          <button
+            type="button"
+            uiButton="secondary"
+            class="h-10! rounded-full! px-4! text-sm! transition-[opacity,visibility,background-color]! duration-200! max-sm:order-last max-sm:w-10! max-sm:px-0!"
+            [class]="tab() === 'todo' ? '' : 'invisible opacity-0'"
+            title="Poišči torrente za naključen naslov s seznama"
+            (click)="pickRandom()"
+          >
+            <app-icon name="shuffle" class="size-4.5" /><span class="max-sm:sr-only">Izberi namesto mene</span>
+          </button>
+        }
+        <div class="relative">
+          <select
+            uiSelect
+            class="min-w-46 rounded-full! bg-white/8! pl-10! hover:bg-white/14!"
+            [class]="sort() !== 'added' ? 'border-accent/60!' : 'border-transparent!'"
+            aria-label="Razvrsti po"
+            (change)="sort.set($any($event.target).value)"
+          >
+            @for (option of sorts; track option.value) {
+              <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+            }
+          </select>
+          <app-icon
+            name="sort"
+            class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2"
+            [class]="sort() === 'added' ? 'text-soft' : 'text-accent'"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Both tabs are in the same grid cell, so while they cross-fade the new one is not pushed below the old one -->
+    <div class="grid *:col-start-1 *:row-start-1">
+      @if (tab() === 'todo') {
+        <div [class]="panel" class="starting:-translate-x-4" animate.leave="opacity-0 pointer-events-none">
+          <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ items: todo() }" />
+          @if (!todo().length) {
+            <p class="text-lg text-soft">Vse ste si že ogledali. Čas za nekaj novega!</p>
+            <a uiButton="secondary" routerLink="/explore" class="mt-5">Razišči</a>
+          }
+        </div>
+      } @else {
+        <div [class]="panel" class="starting:translate-x-4" animate.leave="opacity-0 pointer-events-none">
+          <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ items: watched() }" />
+          @if (!watched().length) {
+            <p class="text-lg text-soft">Ko si nekaj ogledate, to označite pod plakatom in naslov se preseli sem.</p>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    @switch (watchlist.state()) {
+      @case ('loading') {
+        <ng-container [ngTemplateOutlet]="loading" />
+      }
+      @case ('error') {
+        <p class="text-lg text-soft">Seznama ni bilo mogoče naložiti.</p>
+        <button type="button" uiButton="secondary" class="mt-5" (click)="watchlist.load()">Poskusi znova</button>
+      }
+      @default {
+        <div class="flex max-w-prose flex-col items-start pt-6">
+          <app-icon name="bookmark" class="size-12 text-accent" />
+          <h2 class="mt-5 text-2xl font-semibold tracking-tight">Kaj bi radi pogledali?</h2>
+          <p class="mt-2 text-soft">
+            Zgoraj poiščite film ali serijo, ali pa kjer koli na strani pritisnite zaznamek na plakatu. Seznam vas čaka
+            na vseh napravah.
+          </p>
+          <a uiButton routerLink="/explore" class="mt-6">Razišči filme</a>
+        </div>
+      }
+    }
+  }
+</div>
+
+<ng-template #list let-items="items">
+  <ul [class]="grid">
+    @for (item of items; track item.type + item.id) {
+      <li
+        class="flex flex-col gap-3 transition duration-300 ease-out motion-reduce:transition-none"
+        animate.leave="scale-95 opacity-0"
+      >
+        <app-movie-card [movie]="item" showSave showType />
+        <button
+          type="button"
+          uiButton="secondary"
+          class="mt-auto h-9! gap-1.5! rounded-lg! px-3! text-sm!"
+          [attr.aria-label]="(item.watchedAt ? 'Vrni med neogledane: ' : 'Označi kot ogledano: ') + item.title"
+          (click)="watchlist.setWatched(item, !item.watchedAt)"
+        >
+          @if (!item.watchedAt) {
+            <app-icon name="check" class="size-4.5" />
+          }
+          {{ item.watchedAt ? 'Še enkrat' : 'Ogledano' }}
+        </button>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #loading>
+  <div [class]="grid" role="status" aria-label="Nalaganje">
+    @for (card of skeleton; track card) {
+      <div class="animate-pulse">
+        <div class="aspect-2/3 rounded-xl bg-white/8"></div>
+        <div class="mt-3 h-4 w-3/4 rounded bg-white/8"></div>
+      </div>
+    }
+  </div>
+</ng-template>

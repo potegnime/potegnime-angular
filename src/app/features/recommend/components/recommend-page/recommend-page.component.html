@@ -1,8 +1,35 @@
 <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-8 sm:pt-12">
   <h1 class="text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">Razišči</h1>
-  <div class="flex flex-wrap gap-2">
-    <app-segmented label="Jezik naslovov" [options]="languages" [(value)]="language" />
-    <app-segmented label="Regija" [options]="regions" [(value)]="region" />
+  <div class="flex flex-wrap gap-x-2 gap-y-4 max-sm:w-full sm:gap-x-4">
+    <div class="max-sm:flex-auto">
+      <label for="region" class="mb-2 block pl-1 text-sm text-faint">Kinospored</label>
+      <div class="relative">
+        <select
+          uiSelect
+          id="region"
+          class="w-full min-w-0 rounded-full! border-transparent! bg-white/8! pl-11! hover:bg-white/14! sm:min-w-46"
+          (change)="region.set($any($event.target).value)"
+        >
+          @for (country of regions; track country.code) {
+            <option [value]="country.code" [selected]="country.code === region()">
+              <img [src]="flagUrl(country.code)" alt="" width="20" height="15" loading="lazy" />{{ country.name }}
+            </option>
+          }
+        </select>
+        <img
+          [src]="flagUrl(region())"
+          alt=""
+          width="20"
+          height="15"
+          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 rounded-xs"
+        />
+      </div>
+    </div>
+    <div>
+      <!-- Screen readers get the same text from the legend -->
+      <p class="mb-2 pl-1 text-sm text-faint" aria-hidden="true">Jezik naslovov</p>
+      <app-segmented label="Jezik naslovov" [options]="languages" [(value)]="language" />
+    </div>
   </div>
 </div>
 

@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
 import { validateNewPassword } from '@features/auth/helpers/password-helper';
@@ -28,7 +29,7 @@ import { CheckboxDirective, FieldDirective } from '@shared/ui/field.directive';
 })
 export class RegisterFormComponent {
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  protected readonly authDialog = inject(AuthDialogService);
   private readonly toastService = inject(ToastService);
 
   // Validated in validate(), which returns messages in the order of the fields
@@ -57,14 +58,12 @@ export class RegisterFormComponent {
       .subscribe({
         next: () => {
           this.toastService.showSuccess('Registracija uspešna');
-          // Navigate to home (token is already set by AuthService)
-          this.router.navigate(['/']);
+          this.authDialog.complete();
         },
         error: (err) => {
           // 409: username or email taken, 400: missing fields
-          if (err.status === 409 || err.status === 400) {
-            this.error.set({ message: err.error?.message ?? 'Registracija ni uspela' });
-          }
+          const message = [400, 409].includes(err.status) ? err.error?.message : null;
+          this.error.set({ message: message ?? 'Registracija ni uspela. Poskusite znova.' });
         }
       });
   }

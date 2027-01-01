@@ -25,5 +25,9 @@
   </div>
 }
 
+<!-- Loads in the background, the first page does not need the forms -->
+@defer (when authDialog.isOpen(); prefetch on idle) {
+  <app-auth-dialog />
+}
 <app-toasts />
 <app-confirm-dialog />

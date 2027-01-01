@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { AuthService } from '@features/auth/services/auth/auth.service';
 import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
@@ -15,7 +15,6 @@ import { FieldDirective } from '@shared/ui/field.directive';
   templateUrl: './login-form.component.html',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     FormErrorComponent,
     LoadingSpinnerComponent,
     PasswordFieldComponent,
@@ -25,7 +24,7 @@ import { FieldDirective } from '@shared/ui/field.directive';
 })
 export class LoginFormComponent {
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  protected readonly authDialog = inject(AuthDialogService);
 
   protected readonly loginForm = inject(NonNullableFormBuilder).group({
     username: ['', Validators.required],
@@ -47,12 +46,14 @@ export class LoginFormComponent {
       .login(this.loginForm.getRawValue())
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/']),
+        next: () => this.authDialog.complete(),
         error: (err) => {
-          // Other errors are shown by HttpApiService
-          if (err.status === 401) {
-            this.error.set({ message: err.error?.message ?? 'Napačno uporabniško ime ali geslo' });
-          }
+          this.error.set({
+            message:
+              err.status === 401
+                ? (err.error?.message ?? 'Napačno uporabniško ime ali geslo')
+                : 'Prijava ni uspela. Poskusite znova.'
+          });
         }
       });
   }

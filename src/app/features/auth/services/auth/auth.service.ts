@@ -1,8 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { catchError, Observable, map, switchMap, tap, throwError } from 'rxjs';
 
+import { AdminGuard } from '@core/guards/admin.guard';
+import { AuthGuard } from '@core/guards/auth.guard';
+import { UploaderGuard } from '@core/guards/uploader.guard';
 import { TokenService } from '@core/services/token/token.service';
+import { AuthDialogService } from '@features/auth/services/auth-dialog/auth-dialog.service';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { ApplicationDataService } from '@core/services/application-data/application-data.service';
 import { UserRegisterDto } from '@features/auth/models/user-register.interface';
@@ -19,6 +23,7 @@ export class AuthService extends BaseHttpService {
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   private readonly tokenService = inject(TokenService);
+  private readonly authDialog = inject(AuthDialogService);
   private readonly applicationDataService = inject(ApplicationDataService);
 
   public login(userLoginDto: UserLoginDto): Observable<JwtTokenResponse> {
@@ -50,24 +55,44 @@ export class AuthService extends BaseHttpService {
   public logout(showToast: boolean = true): Observable<void> {
     return this.postJson<any, void>('auth/logout', {}).pipe(
       tap(() => {
-        this.tokenService.deleteToken();
-        this.applicationDataService.clearApplicationData();
-        this.router.navigate(['/login']);
+        this.leaveSession();
         if (showToast) this.toastService.showSuccess('Odjava uspešna');
       }),
       catchError((err) => {
-        this.tokenService.deleteToken();
-        this.applicationDataService.clearApplicationData();
-        this.router.navigate(['/login']);
+        this.leaveSession();
         return throwError(() => err);
       })
     );
   }
 
-  public unauthorizedHandler(): void {
+  /** The user goes on as a guest */
+  public clearSession(): void {
     this.tokenService.deleteToken();
     this.applicationDataService.clearApplicationData();
-    this.router.navigate(['/login']);
+  }
+
+  /** For when the account is gone (logout, deleted profile) */
+  public leaveSession(): void {
+    this.clearSession();
+    this.router.navigate(['/']);
+  }
+
+  /** The API wants an account for what this page does: log in and come back */
+  public requireLogin(): void {
+    const returnUrl = this.router.url;
+    this.clearSession();
+    // Pages open to guests stay on screen
+    if (this.isProtectedPage()) this.router.navigate(['/']);
+    this.authDialog.open('login', { returnUrl });
+  }
+
+  private isProtectedPage(): boolean {
+    const guards: unknown[] = [AuthGuard, AdminGuard, UploaderGuard];
+    let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    for (; route; route = route.firstChild) {
+      if (route.routeConfig?.canActivate?.some((guard) => guards.includes(guard))) return true;
+    }
+    return false;
   }
 
   public forgotPassword(forgorPasswordDto: ForgotPasswordDto): Observable<any> {

@@ -1,7 +1,4 @@
 <form class="relative" (submit)="onSearch($event)">
-  @if (!large()) {
-    <app-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-faint" />
-  }
   <input
     type="search"
     name="q"
@@ -16,16 +13,15 @@
     [class]="
       large()
         ? 'h-13 bg-raised pr-14 pl-5 text-base ring-1 ring-white/10 hover:ring-white/20 focus:ring-2 focus:ring-accent'
-        : 'h-10 bg-white/8 pr-4 pl-11 text-[0.9375rem] hover:bg-white/12 focus:ring-2 focus:ring-accent'
+        : 'h-10 bg-white/8 pr-11 pl-4 text-[0.9375rem] hover:bg-white/12 focus:ring-2 focus:ring-accent'
     "
   />
-  @if (large()) {
-    <button
-      type="submit"
-      aria-label="Poišči"
-      class="absolute top-1.5 right-1.5 grid size-10 place-items-center rounded-full bg-brand text-white transition duration-200 ease-out hover:bg-brand-bright active:scale-95"
-    >
-      <app-icon name="search" class="size-5" />
-    </button>
-  }
+  <button
+    type="submit"
+    aria-label="Poišči"
+    class="absolute grid place-items-center rounded-full bg-brand text-white transition duration-200 ease-out hover:bg-brand-bright active:scale-95"
+    [class]="large() ? 'top-1.5 right-1.5 size-10' : 'top-1 right-1 size-8'"
+  >
+    <app-icon name="search" [class]="large() ? 'size-5' : 'size-4'" />
+  </button>
 </form>

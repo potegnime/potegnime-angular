@@ -4,11 +4,17 @@ import { underMaintenance } from 'src/environment';
 
 export type ToastKind = 'success' | 'error' | 'warning' | 'info';
 
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
 export interface Toast {
   id: number;
   kind: ToastKind;
   message: string;
   title?: string;
+  action?: ToastAction;
 }
 
 @Injectable({
@@ -22,8 +28,9 @@ export class ToastService {
 
   public readonly toasts = this.toastsSignal.asReadonly();
 
-  public showSuccess(message: string, title?: string): void {
-    this.show('success', message, title);
+  /** @returns id for dismiss(), or undefined when the toast is not shown */
+  public showSuccess(message: string, title?: string): number | undefined {
+    return this.show('success', message, title);
   }
 
   public showError(message: string, title?: string): void {
@@ -34,24 +41,31 @@ export class ToastService {
     this.show('warning', message, title);
   }
 
-  public showInfo(message: string, title?: string): void {
-    this.show('info', message, title);
+  public showInfo(message: string, title?: string, action?: ToastAction): number | undefined {
+    return this.show('info', message, title, action);
   }
 
   public dismiss(id: number): void {
     this.toastsSignal.update((toasts) => toasts.filter((toast) => toast.id !== id));
   }
 
-  private show(kind: ToastKind, message: string, title?: string): void {
+  private show(
+    kind: ToastKind,
+    message: string,
+    title?: string,
+    action?: ToastAction
+  ): number | undefined {
     // APIs may be down during maintenance, so we disable toasts in maintenance mode
-    if (underMaintenance) return;
+    if (underMaintenance) return undefined;
     // Parallel requests can fail with the same message, one toast is enough
-    if (this.toastsSignal().some((t) => t.message === message && t.title === title)) return;
+    if (this.toastsSignal().some((t) => t.message === message && t.title === title))
+      return undefined;
 
     const id = this.nextId++;
     this.toastsSignal.update((toasts) =>
-      [...toasts, { id, kind, message, title }].slice(-this.maxVisible)
+      [...toasts, { id, kind, message, title, action }].slice(-this.maxVisible)
     );
     setTimeout(() => this.dismiss(id), this.timingConst);
+    return id;
   }
 }
