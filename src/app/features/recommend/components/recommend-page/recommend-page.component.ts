@@ -36,13 +36,14 @@ export class RecommendPageComponent {
   private readonly exploreService = inject(ExploreService);
   private readonly ambient = inject(AmbientService);
 
+  // Same order as the links in the header (NavComponent): Razišči, Trending, Kmalu v kinu
   protected readonly sections: { id: string; type: ExploreType; label: string }[] = [
     { id: 'popular', type: 'popular', label: 'Popularno' },
     { id: 'nowPlaying', type: 'now_playing', label: 'Zdaj v kinu' },
     { id: 'topRated', type: 'top_rated', label: 'Najbolj ocenjeno' },
-    { id: 'upcoming', type: 'upcoming', label: 'Kmalu v kinu' },
     { id: 'trendingMovie', type: 'trending_movie', label: 'Trending filmi' },
-    { id: 'trendingTv', type: 'trending_tv', label: 'Trending TV' }
+    { id: 'trendingTv', type: 'trending_tv', label: 'Trending TV' },
+    { id: 'upcoming', type: 'upcoming', label: 'Kmalu v kinu' }
   ];
   protected readonly skeleton = Array.from({ length: 12 }, (_, i) => i);
 
