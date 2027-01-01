@@ -1,32 +1,22 @@
-<nav class="row navbar navbar-expand-lg">
-  <div class="container-fluid">
-    <div class="d-flex">
-      <button
-        class="sudo-button"
-        type="button"
-        [routerLink]="['/u', this.user?.username]"
-        routerLinkActive="active-link"
-      >
-        Moj profil
-      </button>
-      <button class="sudo-button" type="button" routerLink="/settings" routerLinkActive="active-link">
-        Nastavitve
-      </button>
-      @if (isAdmin || isUploader) {
-        <button class="sudo-button" type="button" routerLink="/create" routerLinkActive="active-link">
-          Ustvari torrent
-        </button>
-      }
-      @if (isAdmin) {
-        <button class="sudo-button" type="button" routerLink="/admin" routerLinkActive="active-link">
-          Administracija
-        </button>
-      }
-    </div>
-
-    <div class="d-flex">
-      <button class="sudo-button sudo-logout" type="button" (click)="logout()">Odjava</button>
-    </div>
-  </div>
+<nav
+  aria-label="Račun"
+  class="-mx-4 mb-10 flex scrollbar-none gap-6 overflow-x-auto border-b border-line px-4 pt-4 sm:mx-0 sm:px-0"
+>
+  @for (link of links(); track link.label) {
+    <a
+      [routerLink]="link.url"
+      routerLinkActive="text-ink border-accent"
+      ariaCurrentWhenActive="page"
+      class="-mb-px shrink-0 border-b-2 py-3 font-medium transition-colors not-[.border-accent]:border-transparent not-[.text-ink]:text-soft hover:text-ink"
+    >
+      {{ link.label }}
+    </a>
+  }
+  <button
+    type="button"
+    class="ml-auto shrink-0 font-medium text-soft transition-colors hover:text-ink"
+    (click)="logout()"
+  >
+    Odjava
+  </button>
 </nav>
-<hr class="mt-0" />

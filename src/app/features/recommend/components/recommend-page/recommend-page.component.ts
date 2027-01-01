@@ -1,136 +1,101 @@
-import { Component, NgZone, AfterViewChecked, OnInit, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { forkJoin } from 'rxjs';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { TmdbMovieResponse } from '@models/tmdb-movie-response.interface';
-import { TmdbTrendingResponse } from '@models/tmdb-trending-response.interface';
-import { ActivatedRoute, Router } from '@angular/router';
-import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
-import { ToastService } from '@core/services/toast/toast.service';
-import { ExploreService } from '@shared/services/explore/explore.service';
+import { MovieCardComponent } from '@shared/components/movie-card/movie-card.component';
+import {
+  SegmentedComponent,
+  SegmentedOption
+} from '@shared/components/segmented/segmented.component';
+import { AmbientService } from '@shared/services/ambient/ambient.service';
+import {
+  ExploreLanguage,
+  ExploreRegion,
+  ExploreService,
+  ExploreType
+} from '@shared/services/explore/explore.service';
+import { ButtonDirective } from '@shared/ui/button.directive';
+
+type Sections = Record<ExploreType, TmdbMovieResponse[]>;
 
 @Component({
   selector: 'app-recommend-page',
   templateUrl: './recommend-page.component.html',
-  styleUrls: ['./recommend-page.component.scss'],
-  imports: [LoadingSpinnerComponent, DatePipe],
-  standalone: true
+  imports: [RouterLink, MovieCardComponent, SegmentedComponent, ButtonDirective]
 })
-export class RecommendPageComponent implements AfterViewChecked, OnInit {
+export class RecommendPageComponent {
   private readonly exploreService = inject(ExploreService);
-  private readonly toastService = inject(ToastService);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly ngZone = inject(NgZone);
+  private readonly ambient = inject(AmbientService);
 
-  protected displayLoadingSpinner: boolean = true;
-  private allDataLoaded: boolean = false;
-  private sectionToScroll: string | null = null;
+  protected readonly sections: { id: string; type: ExploreType; label: string }[] = [
+    { id: 'popular', type: 'popular', label: 'Popularno' },
+    { id: 'nowPlaying', type: 'now_playing', label: 'Zdaj v kinu' },
+    { id: 'topRated', type: 'top_rated', label: 'Najbolj ocenjeno' },
+    { id: 'upcoming', type: 'upcoming', label: 'Kmalu v kinu' },
+    { id: 'trendingMovie', type: 'trending_movie', label: 'Trending filmi' },
+    { id: 'trendingTv', type: 'trending_tv', label: 'Trending TV' }
+  ];
+  protected readonly skeleton = Array.from({ length: 12 }, (_, i) => i);
 
-  protected language: 'sl-SI' | 'en-US' = 'en-US';
-  protected region: 'SI' | 'US' = 'SI';
-  protected timeWindow: 'day' | 'week' = 'day';
+  protected readonly languages: SegmentedOption<ExploreLanguage>[] = [
+    { value: 'en-US', label: 'Angleško' },
+    { value: 'sl-SI', label: 'Slovensko' }
+  ];
+  protected readonly regions: SegmentedOption<ExploreRegion>[] = [
+    { value: 'SI', label: 'Slovenija' },
+    { value: 'US', label: 'ZDA' }
+  ];
 
-  protected readonly posterUrl = 'https://image.tmdb.org/t/p/original';
+  protected readonly language = signal<ExploreLanguage>('en-US');
+  protected readonly region = signal<ExploreRegion>('SI');
+  private readonly attempt = signal(0);
 
-  protected nowPlayingMovies: TmdbMovieResponse[] = [];
-  protected popularMovies: TmdbMovieResponse[] = [];
-  protected topRatedMovies: TmdbMovieResponse[] = [];
-  protected upcomingMovies: TmdbMovieResponse[] = [];
-  protected trendingMovies: TmdbTrendingResponse[] = [];
-  protected trendingTvShows: TmdbTrendingResponse[] = [];
+  private readonly sectionId = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('s')))
+  );
+  protected readonly active = computed(
+    () => this.sections.find((section) => section.id === this.sectionId()) ?? this.sections[0]
+  );
 
-  public ngOnInit(): void {
-    // Get params from url
-    this.route.queryParams.subscribe((params) => {
-      this.loadSite(params['s'], this.language, this.region);
+  // All sections arrive together, so switching between them is instant
+  private readonly request = computed(() => ({
+    language: this.language(),
+    region: this.region(),
+    attempt: this.attempt()
+  }));
+  private readonly data = toSignal(
+    toObservable(this.request).pipe(
+      switchMap(({ language, region }) =>
+        this.exploreService
+          .explore(
+            this.sections.map((section) => section.type),
+            language,
+            1,
+            region
+          )
+          .pipe(
+            map((sections: Sections) => ({ state: 'ready' as const, sections })),
+            catchError(() => of({ state: 'error' as const, sections: null })),
+            startWith({ state: 'loading' as const, sections: null })
+          )
+      )
+    ),
+    { initialValue: { state: 'loading' as const, sections: null } }
+  );
+
+  protected readonly state = computed(() => this.data().state);
+  protected readonly movies = computed(() => this.data().sections?.[this.active().type] ?? []);
+
+  constructor() {
+    effect(() => {
+      const first = this.movies()[0];
+      if (first) untracked(() => this.ambient.show(first.imageUrl));
     });
   }
 
-  protected loadSite(sectionId: any, language: any, region: any): void {
-    this.allDataLoaded = false;
-    this.sectionToScroll = sectionId;
-
-    // Display loading spinner
-    this.displayLoadingSpinner = true;
-
-    // Update class properties
-    this.language = language;
-    this.region = region;
-
-    // Load recommendations
-    this.exploreService
-      .explore(
-        ['now_playing', 'popular', 'top_rated', 'upcoming', 'trending_movie', 'trending_tv'],
-        this.language,
-        1,
-        this.region
-      )
-      .subscribe({
-        next: (responses: any) => {
-          this.nowPlayingMovies = responses.now_playing;
-          this.popularMovies = responses.popular;
-          this.topRatedMovies = responses.top_rated;
-          this.upcomingMovies = responses.upcoming;
-          this.trendingMovies = responses.trending_movie;
-          this.trendingTvShows = responses.trending_tv;
-
-          this.allDataLoaded = true;
-
-          // Hide loading spinner
-          this.displayLoadingSpinner = false;
-        },
-        error: (error: any) => {
-          this.displayLoadingSpinner = false;
-        }
-      });
-  }
-
-  ngAfterViewChecked() {
-    if (this.allDataLoaded && this.sectionToScroll) {
-      this.ngZone.runOutsideAngular(() => {
-        setTimeout(() => {
-          this.ngZone.run(() => {
-            this.navigateToSection(this.sectionToScroll);
-            this.allDataLoaded = false;
-            this.sectionToScroll = null;
-          });
-        }, 500);
-      });
-    }
-  }
-
-  protected navigateToSection(sectionId: any): void {
-    const section = document.getElementById(sectionId);
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  }
-
-  protected onSectionDropdownChanged(sectionId: any): void {
-    const section = document.getElementById(sectionId.value);
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  }
-
-  protected updateLanguage(event: any) {
-    this.language = event.value;
-    this.loadSite('', this.language, this.region);
-  }
-
-  protected updateRegion(event: any) {
-    this.region = event.value;
-    this.loadSite('', this.language, this.region);
-  }
-
-  protected searchTitle(text: string): void {
-    if (this.language == 'sl-SI') {
-      this.toastService.showInfo(
-        'Za boljše rezultate, poskusite iskati v angleščini',
-        'Iskanje v slovenščini'
-      );
-    }
-    this.router.navigate(['/search'], { queryParams: { q: text } });
+  protected retry(): void {
+    this.attempt.update((attempt) => attempt + 1);
   }
 }

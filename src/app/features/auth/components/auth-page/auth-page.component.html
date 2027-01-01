@@ -1,22 +1,23 @@
-<!--
-TODO
-add loading spinner
--->
-<div class="auth-page">
-  <div class="auth-container">
-    <a routerLink="/about">
-      <div class="auth-mobile-top">
-        <img src="assets/images/logo.png" alt="potegni.me" class="auth-mobile-logo" />
-      </div>
+<div class="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+  <div class="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
+    <a routerLink="/login" aria-label="potegni.me, prijava" class="self-start rounded-md lg:invisible">
+      <app-logo class="h-8" />
     </a>
-    <div class="auth-left">
-      <a routerLink="/about">
-        <img src="assets/images/logo-white-background.png" alt="potegni.me" class="auth-logo" />
-        <p>slovenski torrent sledilnik</p>
-      </a>
+    <div class="flex flex-1 items-center py-12">
+      <div class="w-full max-w-sm">
+        <router-outlet />
+      </div>
     </div>
-    <div class="auth-right">
-      <router-outlet></router-outlet>
-    </div>
+    <nav aria-label="Noga" class="flex gap-6 text-sm text-faint">
+      <a routerLink="/terms" class="transition-colors hover:text-ink">Pravila in pogoji</a>
+      <a routerLink="/donate" class="transition-colors hover:text-ink">Donacije</a>
+      <a href="https://github.com/potegnime" target="_blank" rel="noopener" class="transition-colors hover:text-ink"
+        >GitHub</a
+      >
+    </nav>
+  </div>
+
+  <div class="m-3 ml-0 hidden place-items-center rounded-3xl bg-brand lg:grid" aria-hidden="true">
+    <app-logo class="h-24 xl:h-32" />
   </div>
 </div>

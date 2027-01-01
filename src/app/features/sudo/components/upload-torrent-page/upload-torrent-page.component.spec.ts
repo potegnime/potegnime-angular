@@ -8,7 +8,7 @@ describe('UploadTorrentPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [UploadTorrentPageComponent]
+      imports: [UploadTorrentPageComponent]
     });
     fixture = TestBed.createComponent(UploadTorrentPageComponent);
     component = fixture.componentInstance;

@@ -1,18 +1,31 @@
-<form [formGroup]="searchForm" (ngSubmit)="onSearch()">
-  <div class="search-bar-container">
-    <input
-      type="text"
-      id="search-input"
-      formControlName="query"
-      placeholder="Iskanje..."
-      autocomplete="off"
-      spellcheck="false"
-      autocorrect="off"
-      aria-label="Iskanje"
-      aria-describedby="search-button"
-    />
-    <button type="submit" class="search-button" id="search-button">
-      <img src="assets/images/search-icon.png" class="search-img" alt="Iskanje" width="20px" height="20px" />
+<form class="relative" (submit)="onSearch($event)">
+  @if (!large()) {
+    <app-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-faint" />
+  }
+  <input
+    type="search"
+    name="q"
+    enterkeyhint="search"
+    autocomplete="off"
+    spellcheck="false"
+    aria-label="Iskanje"
+    [placeholder]="large() ? 'Film, serija, igra …' : 'Iskanje'"
+    [value]="query()"
+    (input)="query.set($any($event.target).value)"
+    class="w-full rounded-full text-ink transition duration-200 ease-out placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+    [class]="
+      large()
+        ? 'h-13 bg-raised pr-14 pl-5 text-base ring-1 ring-white/10 hover:ring-white/20 focus:ring-2 focus:ring-accent'
+        : 'h-10 bg-white/8 pr-4 pl-11 text-[0.9375rem] hover:bg-white/12 focus:ring-2 focus:ring-accent'
+    "
+  />
+  @if (large()) {
+    <button
+      type="submit"
+      aria-label="Poišči"
+      class="absolute top-1.5 right-1.5 grid size-10 place-items-center rounded-full bg-brand text-white transition duration-200 ease-out hover:bg-brand-bright active:scale-95"
+    >
+      <app-icon name="search" class="size-5" />
     </button>
-  </div>
+  }
 </form>

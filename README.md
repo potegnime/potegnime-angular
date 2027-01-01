@@ -4,18 +4,17 @@ To learn more about the project, visit [GitHub organization](https://github.com/
 
 ## Overview
 
-- **Framework:** Angular v20
-- **UI Library:** Bootstrap 5
-- **CSS Preprocessor:** SCSS
-- **Icons:** Font Awesome
-- **Notifications**: Toastr
+- **Framework:** Angular v22 (standalone, signals, zoneless)
+- **Styling:** Tailwind CSS v4, design tokens in `src/styles.css`
+- **Icons:** Phosphor, as inline SVG (`src/app/shared/components/icon`)
+- **Font:** Onest, self-hosted
+- **Tests:** Vitest
 
 ## Development
 
 Prerequisites:
 
-- Node.js and npm
-- Angular CLI
+- Node.js 22.22.3 or newer (see `.nvmrc`) and npm
 
 Running the app:
 
@@ -27,6 +26,9 @@ npm run dev
 
 # production
 npm start
+
+# tests
+npm test
 ```
 
 Browser opens in http://localhost:4200

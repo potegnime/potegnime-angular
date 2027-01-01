@@ -1,35 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
-
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ToastService } from '@core/services/toast/toast.service';
+
 import { TokenService } from '@core/services/token/token.service';
+import { IconComponent } from '@shared/components/icon/icon.component';
+import { ButtonDirective } from '@shared/ui/button.directive';
 
 @Component({
   selector: 'app-donate-page',
   templateUrl: './donate-page.component.html',
-  styleUrls: ['./donate-page.component.scss'],
-  imports: [RouterLink],
-  standalone: true
+  imports: [RouterLink, IconComponent, ButtonDirective]
 })
-export class DonatePageComponent implements OnInit {
-  private readonly toastService = inject(ToastService);
+export class DonatePageComponent {
   private readonly tokenService = inject(TokenService);
-
-  protected isLoggedIn: boolean = false;
-  protected walletAddresses = {
-    btc: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-    eth: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    ltc: 'cccccccccccccccccccccccccccccccccccccccc',
-    xmr: 'dddddddddddddddddddddddddddddddddddddddd'
-  };
-
-  public ngOnInit(): void {
-    this.isLoggedIn = this.tokenService.tokenExists();
-  }
-
-  protected copyAddress(key: 'btc' | 'eth' | 'ltc' | 'xmr'): void {
-    const address: string = this.walletAddresses[key];
-    navigator.clipboard.writeText(address);
-    this.toastService.showSuccess(`${key.toUpperCase()} naslov kopiran`);
-  }
+  protected readonly isLoggedIn = computed(() => this.tokenService.tokenExists());
 }

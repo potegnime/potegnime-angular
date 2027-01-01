@@ -8,7 +8,7 @@ describe('SearchBarSearchComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchBarSearchComponent]
+      imports: [SearchBarSearchComponent]
     });
     fixture = TestBed.createComponent(SearchBarSearchComponent);
     component = fixture.componentInstance;

@@ -1,70 +1,57 @@
-<div class="search-bar">
-  <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
-    <div class="input-top-row">
-      <input type="text" id="search-input" formControlName="query" placeholder="Iskanje..." />
-      <button type="submit" class="search-button" id="search-button">
-        <img src="assets/images/search-icon.png" class="search-img" alt="Iskanje" width="20px" height="20px" />
-      </button>
-    </div>
+<app-search-bar large />
 
-    <div class="options-search">
-      <input
-        type="button"
-        class="options-button"
-        name="predlagaj"
-        id="predlagaj-button"
-        value="Preseneti me"
-        (click)="searchRandomTitle()"
-      />
+<div class="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <fieldset class="-mx-4 flex min-w-0 scrollbar-none gap-1 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+    <legend class="sr-only">Vir</legend>
+    @for (provider of providers(); track provider) {
+      <label
+        class="relative shrink-0 cursor-pointer rounded-full px-4 py-2 text-[0.9375rem] font-medium text-soft transition-colors hover:text-ink not-has-checked:hover:bg-white/8 has-checked:bg-white has-checked:text-ground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+      >
+        <input
+          type="radio"
+          name="source"
+          class="sr-only"
+          [value]="provider"
+          [checked]="provider === source()"
+          (change)="setSource(provider)"
+        />
+        {{ provider === 'All' ? 'Vsi viri' : (provider.toLowerCase() | torrentSource) }}
+      </label>
+    }
+  </fieldset>
 
-      <div class="dropdown-container">
-        <label for="source">Vir</label>
-        <select formControlName="source" (change)="onProviderChange(searchForm.value.source)" class="dropdown">
-          @for (provider of providers; track provider) {
-            <option [value]="provider">
-              {{ translate(provider) }}
-            </option>
-          }
-        </select>
-      </div>
-
-      <div class="dropdown-container">
-        <label for="category">Kategorija</label>
-        @if (categories && categories.length > 0) {
-          <select
-            (change)="onCategoryChange()"
-            class="dropdown"
-            formControlName="category"
-            id="category"
-            name="category"
-          >
-            @for (category of categories; track category) {
-              <option [value]="category">
-                {{ translate(category) }}
-              </option>
-            }
-          </select>
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      uiButton="quiet"
+      class="h-10! rounded-full! px-4! text-sm! max-lg:order-last"
+      [class.max-sm:hidden]="categories().length > 1"
+      [attr.aria-busy]="isLoadingRandom()"
+      (click)="searchRandomTitle()"
+    >
+      @if (isLoadingRandom()) {
+        <app-loading-spinner />
+      }
+      Preseneti me
+    </button>
+    @if (categories().length > 1) {
+      <select
+        uiSelect
+        class="rounded-full! pl-4!"
+        aria-label="Kategorija"
+        (change)="setCategory($any($event.target).value)"
+      >
+        @for (option of categories(); track option) {
+          <option [value]="option" [selected]="option === category()">
+            {{ option === 'All' ? 'Vse kategorije' : translate(option) }}
+          </option>
         }
-      </div>
-
-      <div class="dropdown-container">
-        <label for="sort">Sortiranje</label>
-        <select class="dropdown" formControlName="sort" id="sort" name="sort" (change)="onSortChange(sort)">
-          <option value="default">Privzeto</option>
-          <option value="name-asc">Imenu ↑</option>
-          <option value="name-desc">Imenu ↓</option>
-          <option value="uploader-asc">Uploader ↑</option>
-          <option value="uploader-desc">Uploader ↓</option>
-          <option value="date-asc">Datumu ↑</option>
-          <option value="date-desc">Datumu ↓</option>
-          <option value="seed-asc">Seed ↑</option>
-          <option value="seed-desc">Seed ↓</option>
-          <option value="peer-asc">Peers ↑</option>
-          <option value="peer-desc">Peers ↓</option>
-          <option value="size-asc">Velikosti ↑</option>
-          <option value="size-desc">Velikosti ↓</option>
-        </select>
-      </div>
-    </div>
-  </form>
+      </select>
+    }
+    <select uiSelect class="rounded-full! pl-4!" aria-label="Razvrsti po" (change)="setSort($any($event.target).value)">
+      @for (option of sortOptions; track option.value) {
+        <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+      }
+    </select>
+  </div>
 </div>

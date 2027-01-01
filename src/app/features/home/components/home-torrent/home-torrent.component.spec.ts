@@ -8,7 +8,7 @@ describe('HomeTorrentComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [HomeTorrentComponent]
+      imports: [HomeTorrentComponent]
     });
     fixture = TestBed.createComponent(HomeTorrentComponent);
     component = fixture.componentInstance;

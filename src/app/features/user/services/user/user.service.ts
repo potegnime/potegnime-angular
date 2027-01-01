@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { UpdateUserDto } from '@features/user/models/update-user.interface';
 import { SetPfpDto } from '@features/user/models/update-pfp.interface';
@@ -11,6 +11,8 @@ import { ApplicationDataService } from '@core/services/application-data/applicat
 import { GetUserModel } from '@models/get-user.interface';
 import { ApiType } from '@core/enums/api-type.enum';
 import { JwtTokenResponse } from '@models/jwt-token-response.interface';
+
+const PFP_VERSION_KEY = 'potegnime-pfp-version';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +27,9 @@ export class UserService extends BaseHttpService {
   public buildPfpUrl(username: string): string {
     // name of pfp image is the same as user's username
     // nginx serves the image directly and takes care of file extension
-    return `${this.createUrl('pfp', ApiType.Api)}/${username}`;
+    // version forces browsers to drop the cached image after the user uploads a new one
+    const version = localStorage.getItem(PFP_VERSION_KEY);
+    return `${this.createUrl('pfp', ApiType.Api)}/${encodeURIComponent(username)}${version ? `?v=${version}` : ''}`;
   }
 
   public updateUser(updateUserDto: UpdateUserDto): Observable<JwtTokenResponse> {
@@ -36,7 +40,9 @@ export class UserService extends BaseHttpService {
     const formData = new FormData();
     if (setPfpDto.profilePicFile) formData.append('ProfilePicFile', setPfpDto.profilePicFile);
 
-    return this.postFormData<JwtTokenResponse>(`user/setPfp`, formData);
+    return this.postFormData<JwtTokenResponse>(`user/setPfp`, formData).pipe(
+      tap(() => localStorage.setItem(PFP_VERSION_KEY, Date.now().toString()))
+    );
   }
 
   public updatePassword(updatePasswordDto: UpdatePasswordDto): Observable<void> {

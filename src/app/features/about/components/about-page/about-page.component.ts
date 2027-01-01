@@ -1,21 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component } from '@angular/core';
 
-import { TokenService } from '@core/services/token/token.service';
+import { ButtonDirective } from '@shared/ui/button.directive';
 
 @Component({
   selector: 'app-about-page',
   templateUrl: './about-page.component.html',
-  styleUrls: ['./about-page.component.scss'],
-  imports: [RouterLink],
-  standalone: true
+  imports: [ButtonDirective]
 })
-export class AboutPageComponent implements OnInit {
-  private readonly tokenService = inject(TokenService);
-
-  protected isLoggedIn: boolean = false;
-
-  public ngOnInit(): void {
-    this.isLoggedIn = this.tokenService.tokenExists();
-  }
-}
+export class AboutPageComponent {}

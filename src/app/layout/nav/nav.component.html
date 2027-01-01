@@ -1,79 +1,91 @@
-<nav class="row">
-  <div class="col-12 col-md-6 text-start px-0">
-    <ul class="list left-list">
-      <li>
-        <a class="button" (click)="exploreClick(null)">Razišči</a>
-      </li>
-      <li>
-        <a class="button" (click)="exploreClick('trendingMovie')">Trending</a>
-      </li>
-      <li>
-        <a class="button" (click)="exploreClick('upcoming')">Kmalu v kinu</a>
-      </li>
-    </ul>
-  </div>
-  <div class="col-12 col-md-6 text-end px-0">
-    <ul class="list right-list">
-      <li class="nav-item dropdown">
-        <a
-          class="button notification-button"
-          id="notification-dropdown-link"
-          data-bs-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
+<nav aria-label="Glavna navigacija" class="hidden items-center gap-1 md:flex">
+  @for (link of links(); track link.label) {
+    <a
+      routerLink="/explore"
+      [queryParams]="{ s: link.section }"
+      [attr.aria-current]="link.active ? 'page' : null"
+      class="rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors hover:text-ink"
+      [class]="link.active ? 'text-ink' : 'text-soft'"
+    >
+      {{ link.label }}
+    </a>
+  }
+</nav>
+
+<div class="ml-auto flex items-center gap-3">
+  @if (showSearch()) {
+    <app-search-bar class="hidden w-64 lg:block xl:w-80" />
+  }
+
+  @if (user(); as user) {
+    <button
+      type="button"
+      popovertarget="user-menu"
+      aria-label="Uporabniški meni"
+      class="rounded-full ring-2 ring-white/10 transition [anchor-name:--user-menu] hover:ring-white/30"
+    >
+      <img
+        [src]="profilePictureUrl()"
+        alt=""
+        width="40"
+        height="40"
+        class="size-10 rounded-full bg-raised object-cover"
+      />
+    </button>
+
+    <div
+      #menu
+      id="user-menu"
+      popover
+      class="inset-auto [top:anchor(bottom)] [right:anchor(right)] m-0 mt-2 w-60 rounded-2xl border border-line bg-raised p-1.5 text-ink shadow-2xl shadow-black/50 transition-[opacity,translate,display,overlay] transition-discrete duration-200 ease-out [position-anchor:--user-menu] not-open:-translate-y-1 not-open:opacity-0 motion-reduce:transition-none starting:open:-translate-y-1 starting:open:opacity-0"
+      (click)="menu.hidePopover()"
+    >
+      <div class="px-3 pt-2 pb-3">
+        <p class="truncate font-semibold">{{ user.username }}</p>
+        <p class="truncate text-sm text-faint">{{ user.email }}</p>
+      </div>
+      <a [routerLink]="['/u', user.username]" [class]="menuItem"><app-icon name="user" />Moj profil</a>
+      <a routerLink="/settings" [class]="menuItem"><app-icon name="gear" />Nastavitve</a>
+      @if (user.role === 'admin' || user.role === 'uploader') {
+        <a routerLink="/create" [class]="menuItem"><app-icon name="upload" />Ustvari torrent</a>
+      }
+      @if (user.role === 'admin') {
+        <a routerLink="/admin" [class]="menuItem"><app-icon name="sliders" />Administracija</a>
+      }
+      <button type="button" [class]="menuItem" class="text-bad! hover:bg-bad/12!" (click)="logout()">
+        <app-icon name="sign-out" />Odjava
+      </button>
+      <!-- Stands in for the footer on small screens -->
+      <div
+        class="mt-1.5 flex flex-wrap gap-x-4 gap-y-2 border-t border-line px-3 pt-3 pb-2 text-sm text-faint md:hidden"
+      >
+        <a routerLink="/about" class="transition-colors hover:text-ink">O nas</a>
+        <a routerLink="/donate" class="transition-colors hover:text-ink">Donacije</a>
+        <a routerLink="/terms" class="transition-colors hover:text-ink">Pravila in pogoji</a>
+        <a href="https://github.com/potegnime" target="_blank" rel="noopener" class="transition-colors hover:text-ink"
+          >GitHub</a
         >
-          <img src="/assets/images/notification.png" alt="Obvestila" class="notification-icon" width="20" height="20" />
-          <!-- @if (notificationCount > 0) {
-              <span class="notification-counter">{{ notificationCountUi }}</span>
-            } -->
-        </a>
-        <!-- <div class="dropdown-menu" aria-labelledby="notification-dropdown-link">
-        <div class="dropdown-item">
-          Obvestilo 1
-          <button class="close-btn" (click)="removeNotification($event, 1)">x</button>
-        </div>
-        <div class="dropdown-item">
-          Obvestilo 2
-          <button class="close-btn" (click)="removeNotification($event, 2)">x</button>
-        </div>
-        <div class="dropdown-item">
-          <div class="notification-item">
-            <p class="notification-title">Title</p>
-            <p class="notification-content">Notification conten skndfjsh sdnf sdnf sdnf ospnd
-              Notification conten skndfjsh sdnf sdnf sdnf ospnd Notification conten skndfjsh sdnf sdnf
-            sdnf ospnd</p>
-          </div>
-          <button class="close-btn" (click)="removeNotification($event, 3)">x</button>
-        </div>
-      </div> -->
-      </li>
-      <li class="nav-item dropdown">
-        <a
-          class="nav-link text-center"
-          id="about-dropdown-link"
-          data-bs-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
-          <div class="my-profile-container button">
-            Moj profil
-            <img [src]="profilePictureUrl" alt="Profilna slika" class="profile-pic" width="20" height="20" />
-          </div>
-        </a>
-        @if (user) {
-          <div class="dropdown-menu text-center" aria-labelledby="about-us-dropdown-link">
-            <a class="dropdown-item" [routerLink]="['/u', this.user.username]">Moj profil</a>
-            <a class="dropdown-item" routerLink="/settings">Nastavitve</a>
-            @if (user.role === 'admin' || user.role === 'uploader') {
-              <a class="dropdown-item" routerLink="/create">Ustvari torrent</a>
-            }
-            @if (user.role === 'admin') {
-              <a class="dropdown-item" routerLink="/admin">Administracija</a>
-            }
-            <a class="dropdown-item" id="logout-dropdown" (click)="logout()">Odjava</a>
-          </div>
-        }
-      </li>
-    </ul>
-  </div>
+      </div>
+    </div>
+  }
+</div>
+
+<nav
+  aria-label="Mobilna navigacija"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-ground/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+>
+  <a routerLink="/" routerLinkActive="text-ink" [routerLinkActiveOptions]="{ exact: true }" [class]="tabItem">
+    <app-icon name="house" class="size-6" />Domov
+  </a>
+  <a routerLink="/explore" routerLinkActive="text-ink" [class]="tabItem">
+    <app-icon name="compass" class="size-6" />Razišči
+  </a>
+  <a routerLink="/search" routerLinkActive="text-ink" [class]="tabItem">
+    <app-icon name="search" class="size-6" />Iskanje
+  </a>
+  @if (user(); as user) {
+    <a [routerLink]="['/u', user.username]" routerLinkActive="text-ink" [class]="tabItem">
+      <app-icon name="user" class="size-6" />Profil
+    </a>
+  }
 </nav>

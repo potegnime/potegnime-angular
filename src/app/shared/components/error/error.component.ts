@@ -1,17 +1,14 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
+import { ButtonDirective } from '@shared/ui/button.directive';
 
 @Component({
   selector: 'app-error',
   templateUrl: './error.component.html',
-  styleUrls: ['./error.component.scss'],
-  imports: [RouterLink],
-  standalone: true
+  imports: [RouterLink, ButtonDirective]
 })
 export class ErrorComponent {
-  @Input()
-  errorCode: number = 404;
-
-  @Input()
-  errorMessage: string = 'Ups! Ta stran ne obstaja.';
+  public readonly errorCode = input(404);
+  public readonly errorMessage = input('Ta stran ne obstaja.');
 }

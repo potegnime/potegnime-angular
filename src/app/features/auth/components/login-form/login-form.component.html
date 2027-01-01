@@ -1,49 +1,35 @@
-<h2>Prijava</h2>
-<!--
-TODO
-on mobile keyboard is hidden after clicking eye icon
-same issue on register and reset page
--->
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+<h1 class="text-4xl font-semibold tracking-[-0.03em]">Prijava</h1>
+
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-8 flex flex-col gap-5" novalidate>
   <div>
-    <input
-      type="text"
-      id="username"
-      name="username"
-      placeholder="Uporabniško ime"
-      required
-      formControlName="username"
-    />
+    <label for="username" class="mb-2 block text-sm font-medium">Uporabniško ime</label>
+    <input uiField type="text" id="username" formControlName="username" autocomplete="username" autocapitalize="none" />
   </div>
-  <div class="password-container">
-    <input
-      type="{{ showPassword ? 'text' : 'password' }}"
-      id="password"
-      name="password"
-      placeholder="Geslo"
-      required
-      formControlName="password"
-    />
-    <span class="toggle-password" (click)="togglePasswordVisibility()">
-      <i class="eye-icon fa-solid" [ngClass]="showPassword ? 'fa-eye' : 'fa-eye-slash'"></i>
-    </span>
+  <div>
+    <div class="mb-2 flex justify-between text-sm font-medium">
+      <label for="password">Geslo</label>
+      <a routerLink="/forgot-password" class="text-soft transition-colors hover:text-ink">Pozabljeno geslo?</a>
+    </div>
+    <app-password-field>
+      <input uiField type="password" id="password" formControlName="password" autocomplete="current-password" />
+    </app-password-field>
   </div>
 
-  <button type="submit" [disabled]="loginForm.invalid" class="login-button">Prijava</button>
+  <app-form-error [error]="error()" />
+
+  <button type="submit" uiButton class="h-12!" [attr.aria-busy]="isSubmitting()">
+    @if (isSubmitting()) {
+      <app-loading-spinner />
+    }
+    Prijava
+  </button>
 </form>
 
-@if (showLoginError) {
-  <div class="login-error my-2" [class.shake]="triggerErrorAnimation">
-    {{ loginErrorMessage }}
-  </div>
-}
-
-<p class="url-white mb-1"><a routerLink="/forgot-password">Pozabljeno geslo?</a></p>
-<p class="url-white">
+<p class="mt-8 text-soft">
   Še nimaš računa?
-  <a routerLink="/register">Registriraj se!</a>
+  <a
+    routerLink="/register"
+    class="font-medium text-ink underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+    >Registriraj se</a
+  >
 </p>
-
-@if (isSubmitting) {
-  <app-loading-spinner [active]="isSubmitting" [overlay]="true"></app-loading-spinner>
-}

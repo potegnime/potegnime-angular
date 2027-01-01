@@ -8,7 +8,7 @@ describe('HomeHeaderComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [HomeHeaderComponent]
+      imports: [HomeHeaderComponent]
     });
     fixture = TestBed.createComponent(HomeHeaderComponent);
     component = fixture.componentInstance;

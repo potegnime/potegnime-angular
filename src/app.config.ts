@@ -1,9 +1,12 @@
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import {
+  ActivatedRouteSnapshot,
+  provideRouter,
+  withInMemoryScrolling,
+  withViewTransitions
+} from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { provideToastr } from 'ngx-toastr';
 
 import { routes } from './app.routes';
 import { ApiInterceptor } from '@core/interceptor/api/api.interceptor';
@@ -13,8 +16,19 @@ import { ApplicationDataService } from '@core/services/application-data/applicat
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
-    provideAnimations(),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+      withViewTransitions({
+        skipInitialTransition: true,
+        // Only cross-fade between pages, not when filters change query params on the same page
+        onViewTransitionCreated: ({ transition, from, to }) => {
+          const leaf = (s: ActivatedRouteSnapshot): unknown =>
+            s.firstChild ? leaf(s.firstChild) : s.routeConfig;
+          if (leaf(from) === leaf(to)) transition.skipTransition();
+        }
+      })
+    ),
     provideHttpClient(withInterceptorsFromDi()),
     provideAppInitializer(() => {
       const configService = inject(ConfigService);
@@ -27,7 +41,7 @@ export const appConfig: ApplicationConfig = {
             // User is authenticated, fetch application data
             return firstValueFrom(applicationDataService.fetchApplicationData());
           })
-          .catch((err) => {
+          .catch(() => {
             // refresh failed (no valid refresh token or user not authenticated)
             // expected for unauthenticated users accessing public routes
             // silently continue - protected routes will redirect via AuthGuard
@@ -35,7 +49,6 @@ export const appConfig: ApplicationConfig = {
           });
       });
     }),
-    provideToastr(),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: ApiInterceptor,

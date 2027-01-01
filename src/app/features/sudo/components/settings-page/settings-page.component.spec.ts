@@ -8,7 +8,7 @@ describe('SettingsPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SettingsPageComponent]
+      imports: [SettingsPageComponent]
     });
     fixture = TestBed.createComponent(SettingsPageComponent);
     component = fixture.componentInstance;

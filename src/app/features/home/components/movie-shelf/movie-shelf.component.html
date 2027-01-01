@@ -1,0 +1,44 @@
+<section [attr.aria-label]="heading()">
+  <div class="mb-6 flex items-center gap-1">
+    <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ heading() }}</h2>
+    <a
+      routerLink="/explore"
+      [queryParams]="{ s: section() }"
+      class="mr-2 ml-auto text-sm font-medium text-soft transition-colors hover:text-ink"
+      [attr.aria-label]="'Ogled vseh: ' + heading()"
+      >Ogled vseh</a
+    >
+    <button
+      type="button"
+      class="hidden size-10 place-items-center rounded-full text-soft transition hover:bg-white/8 hover:text-ink md:grid"
+      aria-label="Nazaj"
+      (click)="scroll(-1)"
+    >
+      <app-icon name="caret-left" />
+    </button>
+    <button
+      type="button"
+      class="hidden size-10 place-items-center rounded-full text-soft transition hover:bg-white/8 hover:text-ink md:grid"
+      aria-label="Naprej"
+      (click)="scroll(1)"
+    >
+      <app-icon name="caret-right" />
+    </button>
+  </div>
+
+  <div
+    #track
+    class="-mx-4 flex snap-x scroll-px-4 scrollbar-none gap-4 overflow-x-auto scroll-smooth px-4 py-2 motion-reduce:scroll-auto sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+  >
+    @for (movie of movies(); track movie.title) {
+      <app-movie-card [movie]="movie" class="w-36 shrink-0 snap-start sm:w-44" />
+    } @empty {
+      @for (card of skeleton; track card) {
+        <div class="w-36 shrink-0 animate-pulse sm:w-44">
+          <div class="aspect-2/3 rounded-xl bg-white/8"></div>
+          <div class="mt-3 h-4 w-3/4 rounded bg-white/8"></div>
+        </div>
+      }
+    }
+  </div>
+</section>

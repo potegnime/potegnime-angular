@@ -1,13 +1,11 @@
-<header>
-  <div class="row my-2 p-0">
-    <div class="col-lg-6 text-start cont">
-      <a routerLink="/">
-        <img src="assets/images/logo.png" alt="Logo" width="150" />
-      </a>
-    </div>
-    <div class="col-lg-6 p-0 text-end m-auto cont">
-      <app-search-bar></app-search-bar>
-    </div>
-  </div>
-  <app-nav></app-nav>
+<header class="mx-auto flex h-20 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+  <a [routerLink]="isLoggedIn() ? '/' : '/login'" aria-label="potegni.me, domov" class="-mt-1 mr-4 rounded-md">
+    <app-logo class="h-8" />
+  </a>
+
+  @if (isLoggedIn()) {
+    <app-nav class="contents" />
+  } @else {
+    <a uiButton="secondary" routerLink="/login" class="ml-auto">Prijava</a>
+  }
 </header>

@@ -1,73 +1,67 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { AuthService } from '@features/auth/services/auth/auth.service';
-import { UserModel } from '@models/user.interface';
 import { APP_CONSTANTS } from '@constants/constants';
 import { UserService } from '@features/user/services/user/user.service';
 import { ApplicationDataService } from '@core/services/application-data/application-data.service';
+import { IconComponent } from '@shared/components/icon/icon.component';
+import { SearchBarComponent } from '@shared/components/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-nav',
   templateUrl: './nav.component.html',
-  styleUrls: ['./nav.component.scss'],
-  imports: [RouterLink],
-  standalone: true
+  imports: [RouterLink, RouterLinkActive, IconComponent, SearchBarComponent]
 })
-export class NavComponent implements OnInit, OnDestroy {
+export class NavComponent {
   private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
-  private readonly applicationDataService = inject(ApplicationDataService);
   private readonly router = inject(Router);
 
-  protected user: UserModel | undefined;
-  protected profilePictureUrl: string = APP_CONSTANTS.DEFAULT_PFP_PATH;
-  protected notificationCount: number = 10;
+  protected readonly user = inject(ApplicationDataService).user;
+  protected readonly profilePictureUrl = computed(() => {
+    const user = this.user();
+    return user?.hasPfp
+      ? this.userService.buildPfpUrl(user.username)
+      : APP_CONSTANTS.DEFAULT_PFP_PATH;
+  });
 
-  private userSubscription = new Subscription();
+  protected readonly menuItem =
+    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] font-medium text-soft transition-colors hover:bg-white/8 hover:text-ink';
+  protected readonly tabItem =
+    'flex flex-col items-center gap-1 pt-2.5 pb-2 text-xs font-medium transition-colors not-[.text-ink]:text-faint';
 
-  public ngOnInit(): void {
-    this.userSubscription = this.applicationDataService.user$.subscribe((user) => {
-      this.user = user;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.parseUrl(this.router.url))
+    ),
+    { initialValue: this.router.parseUrl(this.router.url) }
+  );
+  private readonly path = computed(
+    () => '/' + (this.url().root.children['primary']?.segments.join('/') ?? '')
+  );
 
-      if (this.user?.hasPfp) {
-        this.profilePictureUrl = this.userService.buildPfpUrl(this.user.username);
-      } else {
-        this.profilePictureUrl = APP_CONSTANTS.DEFAULT_PFP_PATH;
-      }
-    });
-  }
+  /** Home and search have their own, larger search field. */
+  protected readonly showSearch = computed(() => !['/', '/search'].includes(this.path()));
 
-  public ngOnDestroy(): void {
-    this.userSubscription.unsubscribe();
-  }
+  private readonly exploreSection = computed(() =>
+    this.path() === '/explore' ? (this.url().queryParams['s'] ?? 'popular') : null
+  );
+  protected readonly links = computed(() => {
+    const section = this.exploreSection();
+    const isTrending = section === 'trendingMovie' || section === 'trendingTv';
+    const isUpcoming = section === 'upcoming';
+    return [
+      { label: 'Razišči', section: null, active: !!section && !isTrending && !isUpcoming },
+      { label: 'Trending', section: 'trendingMovie', active: isTrending },
+      { label: 'Kmalu v kinu', section: 'upcoming', active: isUpcoming }
+    ];
+  });
 
-  protected get notificationCountUi(): string {
-    return this.notificationCount > 9 ? '9+' : this.notificationCount.toString();
-  }
-
-  protected exploreClick(section: string | null) {
-    if (!section) {
-      this.router.navigate(['/explore']);
-    }
-    let queryParams = {
-      s: section
-    };
-    this.router.navigate(['/explore'], { queryParams: queryParams });
-  }
-
-  protected removeNotification(event: Event, notificationId: number) {
-    /**
-     * TODO
-     * Remove notification from database
-     * Handle notification count (better?)
-     */
-    event.stopPropagation();
-    this.notificationCount--;
-  }
-
-  protected logout() {
+  protected logout(): void {
     this.authService.logout().subscribe();
   }
 }

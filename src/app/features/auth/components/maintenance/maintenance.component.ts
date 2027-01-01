@@ -2,8 +2,6 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-maintenance',
-  imports: [],
-  templateUrl: './maintenance.component.html',
-  styleUrl: './maintenance.component.scss'
+  templateUrl: './maintenance.component.html'
 })
 export class MaintenanceComponent {}

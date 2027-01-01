@@ -13,6 +13,6 @@ export class TorrentFileDownloadService extends BaseHttpService {
   }
 
   protected override getBlob(urlPath: string, apiType?: ApiType): Observable<Blob> {
-    return super.getBlob(urlPath, ApiType.Scraper);
+    return super.getBlob(urlPath, ApiType.Scraper, false);
   }
 }

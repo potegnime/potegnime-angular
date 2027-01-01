@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AboutResultsComponent } from './search-help.component';
+import { SearchHelpComponent } from './search-help.component';
 
-describe('AboutResultsComponent', () => {
-  let component: AboutResultsComponent;
-  let fixture: ComponentFixture<AboutResultsComponent>;
+describe('SearchHelpComponent', () => {
+  let component: SearchHelpComponent;
+  let fixture: ComponentFixture<SearchHelpComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AboutResultsComponent]
+      imports: [SearchHelpComponent]
     });
-    fixture = TestBed.createComponent(AboutResultsComponent);
+    fixture = TestBed.createComponent(SearchHelpComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

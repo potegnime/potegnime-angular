@@ -1,14 +1,59 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+
+import { Torrent } from '@features/search/models/torrent.interface';
+
+export type SortColumn = 'name' | 'uploader' | 'date' | 'seed' | 'peer' | 'size';
+export type SortDirection = 'asc' | 'desc';
+
+const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
 
 @Injectable({
   providedIn: 'root'
 })
 export class SortService {
-  private sortSource = new BehaviorSubject<string>('default');
-  currentSort = this.sortSource.asObservable();
+  /**
+   * Returns a sorted copy, `sort` is `<column>-<direction>` or `default` (order from the API).
+   * Torrents with an unknown value always go last.
+   */
+  public sort(torrents: Torrent[], sort: string): Torrent[] {
+    const [column, direction] = sort.split('-') as [SortColumn, SortDirection];
+    const sign = direction === 'desc' ? -1 : 1;
 
-  public changeSort(sort: string) {
-    this.sortSource.next(sort);
+    if (column === 'name' || column === 'uploader') {
+      const key = column === 'name' ? 'title' : 'source';
+      return torrents.toSorted((a, b) => sign * a[key].localeCompare(b[key], 'sl'));
+    }
+
+    const value = this.numericValue(column);
+    if (!value) return torrents;
+    return torrents.toSorted((a, b) => {
+      const [x, y] = [value(a), value(b)];
+      if (isNaN(x) || isNaN(y)) return Number(isNaN(x)) - Number(isNaN(y));
+      return sign * (x - y);
+    });
+  }
+
+  /** "1.4 GB" and "1.4 GiB" to bytes, NaN when unknown */
+  public parseSize(size: string | undefined): number {
+    const match = /^([\d.,]+)\s*([KMGTP]?)i?B/i.exec(size ?? '');
+    if (!match) return NaN;
+    return (
+      parseFloat(match[1].replaceAll(',', '')) * 1024 ** UNITS.indexOf(`${match[2].toUpperCase()}B`)
+    );
+  }
+
+  private numericValue(column: string): ((torrent: Torrent) => number) | null {
+    switch (column) {
+      case 'date':
+        return (torrent) => new Date(torrent.time).getTime();
+      case 'seed':
+        return (torrent) => parseInt(String(torrent.seeds));
+      case 'peer':
+        return (torrent) => parseInt(String(torrent.peers));
+      case 'size':
+        return (torrent) => this.parseSize(torrent.size);
+      default:
+        return null;
+    }
   }
 }

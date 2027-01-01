@@ -1,81 +1,67 @@
-<h2>Registracija</h2>
-<!--
-TODO
-save password is shown after going back to login, even if not register completed (issue mostly related to caching register form to local storage)
-same issue on reset password page
--->
-<form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-  <div class="top-row">
-    <input
-      type="text"
-      id="username"
-      name="username"
-      placeholder="Uporabniško ime"
-      required
-      formControlName="username"
-    />
-    <input type="email" id="email" name="email" placeholder="E-pošta" required formControlName="email" />
+<h1 class="text-4xl font-semibold tracking-[-0.03em]">Registracija</h1>
+
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="mt-8 flex flex-col gap-5" novalidate>
+  <div>
+    <label for="username" class="mb-2 block text-sm font-medium">Uporabniško ime</label>
+    <input uiField type="text" id="username" formControlName="username" autocomplete="username" autocapitalize="none" />
   </div>
-  <div class="bottom-row">
-    <div class="password-container">
+  <div>
+    <label for="email" class="mb-2 block text-sm font-medium">E-pošta</label>
+    <input uiField type="email" id="email" formControlName="email" autocomplete="email" />
+  </div>
+  <div>
+    <label for="password" class="mb-2 block text-sm font-medium">Geslo</label>
+    <app-password-field>
       <input
-        type="{{ showPassword ? 'text' : 'password' }}"
+        uiField
+        type="password"
         id="password"
-        name="password"
-        placeholder="Geslo"
-        required
         formControlName="password"
+        autocomplete="new-password"
+        aria-describedby="password-hint"
       />
-      <span class="toggle-password" (click)="togglePasswordVisibility(1)">
-        <i class="eye-icon fa-solid" [ngClass]="showPassword ? 'fa-eye' : 'fa-eye-slash'"></i>
-      </span>
-    </div>
-    <div class="password-container">
+    </app-password-field>
+    <p id="password-hint" class="mt-2 text-sm text-faint">Vsaj 8 znakov in 1 številka.</p>
+  </div>
+  <div>
+    <label for="password-confirm" class="mb-2 block text-sm font-medium">Potrditev gesla</label>
+    <app-password-field>
       <input
-        type="{{ showPasswordConfirm ? 'text' : 'password' }}"
+        uiField
+        type="password"
         id="password-confirm"
-        name="password-confirm"
-        placeholder="Potrditev gesla"
-        required
         formControlName="passwordConfirm"
+        autocomplete="new-password"
       />
-      <span class="toggle-password" (click)="togglePasswordVisibility(2)">
-        <i class="eye-icon fa-solid" [ngClass]="showPasswordConfirm ? 'fa-eye' : 'fa-eye-slash'"></i>
-      </span>
-    </div>
+    </app-password-field>
   </div>
-  <div class="terms-container">
-    <label class="terms-checkbox">
-      <input
-        type="checkbox"
-        id="terms-agreement"
-        name="terms-agreement"
-        formControlName="agreeToTerms"
-        class="hidden-checkbox"
-      />
-      <span class="checkmark">
-        <i [ngClass]="agreeToTermsBool ? 'fa-solid fa-square-check' : 'fa-regular fa-square'"></i>
-      </span>
-      <span class="url-white">
-        Strinjam se s
-        <a routerLink="/terms">pravili in splošnimi pogoji uporabe</a>
-      </span>
-    </label>
+  <div class="flex gap-3 text-sm leading-5 text-soft">
+    <input type="checkbox" uiCheckbox id="terms-agreement" formControlName="agreeToTerms" />
+    <p>
+      <label for="terms-agreement" class="cursor-pointer">Strinjam se s</label>&ngsp;<a
+        routerLink="/terms"
+        target="_blank"
+        class="text-ink underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+        >pravili in splošnimi pogoji uporabe</a
+      >
+    </p>
   </div>
-  <button type="submit" [disabled]="registerForm.invalid" class="register-button">Registracija</button>
+
+  <app-form-error [error]="error()" />
+
+  <button type="submit" uiButton class="h-12!" [attr.aria-busy]="isSubmitting()">
+    @if (isSubmitting()) {
+      <app-loading-spinner />
+    }
+    Registracija
+  </button>
 </form>
 
-<div class="register-error" [class.shake]="triggerErrorAnimation">
-  @if (showRegisterError) {
-    <p>{{ registerErrorMessage }}</p>
-  }
-</div>
-
-<p class="url-white">
+<p class="mt-8 text-soft">
   Že imaš račun?
-  <a routerLink="/login">Prijavi se!</a>
+  <a
+    routerLink="/login"
+    class="font-medium text-ink underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+    >Prijavi se</a
+  >
 </p>
-
-@if (isSubmitting) {
-  <app-loading-spinner [active]="isSubmitting" [overlay]="true"></app-loading-spinner>
-}

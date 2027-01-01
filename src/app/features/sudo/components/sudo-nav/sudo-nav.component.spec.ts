@@ -8,7 +8,7 @@ describe('SudoNavComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SudoNavComponent]
+      imports: [SudoNavComponent]
     });
     fixture = TestBed.createComponent(SudoNavComponent);
     component = fixture.componentInstance;

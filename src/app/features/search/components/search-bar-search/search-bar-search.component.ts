@@ -1,156 +1,99 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormControl,
-  ReactiveFormsModule
-} from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { SearchService } from '@features/search/services/search/search.service';
-import { SortService } from '@features/search/services/sort/sort.service';
-import { Subscription } from 'rxjs';
 import { TorrentCategories } from '@features/search/models/torrent-categories.interface';
-import { ToastService } from '@core/services/toast/toast.service';
+import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
+import { SearchBarComponent } from '@shared/components/search-bar/search-bar.component';
+import { TorrentSourcePipe } from '@shared/pipes/torrent-source.pipe';
 import { ExploreService } from '@shared/services/explore/explore.service';
+import { ButtonDirective } from '@shared/ui/button.directive';
+import { SelectDirective } from '@shared/ui/field.directive';
 
+/** Search field with filters. The URL holds all state, so every search can be shared and reloaded. */
 @Component({
   selector: 'app-search-bar-search',
   templateUrl: './search-bar-search.component.html',
-  styleUrls: ['./search-bar-search.component.scss'],
-  imports: [ReactiveFormsModule],
-  standalone: true
+  imports: [
+    SearchBarComponent,
+    LoadingSpinnerComponent,
+    TorrentSourcePipe,
+    ButtonDirective,
+    SelectDirective
+  ]
 })
-export class SearchBarSearchComponent implements OnInit, OnDestroy {
-  private readonly formBuilder = inject(FormBuilder);
-  private readonly toastService = inject(ToastService);
+export class SearchBarSearchComponent {
+  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly searchService = inject(SearchService);
   private readonly exploreService = inject(ExploreService);
-  private readonly sortService = inject(SortService);
 
-  protected searchForm!: FormGroup;
+  private readonly params = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap
+  });
+  private readonly torrentCategories = toSignal(this.searchService.getCategories(), {
+    initialValue: {} as TorrentCategories
+  });
 
-  protected torrentCategories: TorrentCategories = {} as TorrentCategories;
-  protected categories: string[] = [];
-  protected providers: string[] = [];
-  protected selectedProvider: string = 'All';
-  protected selectedCategory: string = 'All';
-  protected sort: string = 'default';
+  protected readonly source = computed(() => this.params().get('source') ?? 'All');
+  protected readonly category = computed(() => this.params().get('category') ?? 'All');
+  protected readonly sort = computed(() => this.params().get('sort') ?? 'default');
 
-  private sortSubscription!: Subscription;
+  protected readonly providers = computed(() => ['All', ...Object.keys(this.torrentCategories())]);
+  protected readonly categories = computed(() => this.torrentCategories()[this.source()] ?? []);
+  protected readonly isLoadingRandom = signal(false);
 
-  public ngOnInit(): void {
-    this.sortSubscription = this.sortService.currentSort.subscribe((sort) => {
-      this.sort = sort;
-    });
+  protected readonly sortOptions = [
+    { value: 'default', label: 'Privzeto' },
+    { value: 'seed-desc', label: 'Največ seedov' },
+    { value: 'seed-asc', label: 'Najmanj seedov' },
+    { value: 'peer-desc', label: 'Največ peerov' },
+    { value: 'peer-asc', label: 'Najmanj peerov' },
+    { value: 'date-desc', label: 'Najnovejše' },
+    { value: 'date-asc', label: 'Najstarejše' },
+    { value: 'size-desc', label: 'Največje' },
+    { value: 'size-asc', label: 'Najmanjše' },
+    { value: 'name-asc', label: 'Ime A–Ž' },
+    { value: 'name-desc', label: 'Ime Ž–A' },
+    { value: 'uploader-asc', label: 'Vir A–Ž' },
+    { value: 'uploader-desc', label: 'Vir Ž–A' }
+  ];
 
-    // Default values for search form
-    this.searchForm = this.formBuilder.group({
-      query: [
-        this.route.snapshot.queryParamMap.get('q') || '',
-        [Validators.required, this.notOnlyWhitespaceValidator]
-      ],
-      category: ['All'],
-      source: ['All'],
-      sort: ['default']
-    });
-
-    // Get torrent categories
-    this.searchService.getCategories().subscribe({
-      next: (data: TorrentCategories) => {
-        data['All'] = ['All'];
-        this.torrentCategories = data;
-        this.providers = Object.keys(data);
-        // Sort providers
-        this.providers.sort((a, b) => (a === 'All' ? -1 : b === 'All' ? 1 : 0));
-
-        this.onProviderChange(this.selectedProvider);
-      },
-      error: (error) => {
-        switch (error.status) {
-          case 503:
-            // TODO
-            // Cannot use potegnime-scraper - display native only
-            this.toastService.showError('Storitev trenutno ni na voljo');
-            break;
-        }
-      }
-    });
-
-    this.route.queryParamMap.subscribe((params) => {
-      const query = params.get('q') || '';
-      this.searchForm.patchValue({ query });
-    });
+  protected setSource(source: string): void {
+    // Categories differ between providers
+    this.update({ source: source === 'All' ? null : source, category: null });
   }
 
-  public ngOnDestroy(): void {
-    this.sortSubscription.unsubscribe();
+  protected setCategory(category: string): void {
+    this.update({ category: category === 'All' ? null : category });
   }
 
-  private notOnlyWhitespaceValidator(control: FormControl) {
-    const isWhitespace = (control.value || '').trim().length === 0;
-    const isValid = !isWhitespace;
-    return isValid ? null : { whitespace: true };
-  }
-
-  protected onSearch(): void {
-    if (!this.searchForm.valid) {
-      this.toastService.showWarning('Vnesite izraz za iskanje');
-      return;
-    }
-
-    // Use search service onSearch method
-    this.searchService.onSearchComponent(
-      this.searchForm.value.query,
-      this.selectedCategory === 'All' ? null : this.selectedCategory,
-      this.selectedProvider === 'All' ? null : this.selectedProvider,
-      null,
-      this.searchForm.value.sort == 'default' ? null : this.searchForm.value.sort
-    );
+  protected setSort(sort: string): void {
+    this.update({ sort: sort === 'default' ? null : sort });
   }
 
   protected searchRandomTitle(): void {
-    this.exploreService.getRandomRecommendation().subscribe({
-      next: (response) => {
-        this.searchForm.patchValue({
-          query: response.name
-        });
-        this.onSearch();
-      }
-    });
+    this.isLoadingRandom.set(true);
+    this.exploreService
+      .getRandomRecommendation()
+      .pipe(finalize(() => this.isLoadingRandom.set(false)))
+      .subscribe({
+        next: (response) => this.update({ q: response.name }),
+        // HttpApiService already shows the error
+        error: () => undefined
+      });
   }
 
-  protected onProviderChange(selectedProvider: string): void {
-    this.selectedProvider = selectedProvider;
-
-    this.categories = this.torrentCategories[selectedProvider];
-    this.selectedCategory = 'All';
-
-    this.searchForm.patchValue({
-      source: this.selectedProvider,
-      category: this.selectedCategory
-    });
-
-    // Search
-    this.onSearch();
-  }
-
-  protected onCategoryChange(): void {
-    this.selectedCategory = this.searchForm.value.category;
-    this.onSearch();
-  }
-
-  protected onSortChange(sort: any): void {
-    this.sort = this.searchForm.value.sort;
-    this.sortService.changeSort(this.sort);
+  private update(queryParams: Record<string, string | null>): void {
+    this.router.navigate(['/search'], { queryParams, queryParamsHandling: 'merge' });
   }
 
   protected translate(string: string): string {
     switch (string) {
       case 'All':
-        return 'Vsi';
+        return 'Vse';
       case 'Movies':
         return 'Filmi';
       case 'Audio':

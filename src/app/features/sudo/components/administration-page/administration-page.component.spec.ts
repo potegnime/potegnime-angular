@@ -8,7 +8,7 @@ describe('AdministrationPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AdministrationPageComponent]
+      imports: [AdministrationPageComponent]
     });
     fixture = TestBed.createComponent(AdministrationPageComponent);
     component = fixture.componentInstance;

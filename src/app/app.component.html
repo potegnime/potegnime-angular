@@ -1,9 +1,25 @@
-<div [ngClass]="{ 'logged-in-style': isLoggedIn }">
-  @if (isLoggedIn) {
-    <app-header></app-header>
-  }
-  <router-outlet></router-outlet>
-  @if (isLoggedIn) {
-    <app-footer></app-footer>
-  }
-</div>
+<a
+  href="#content"
+  class="sr-only z-50 rounded-lg bg-brand px-4 py-2 font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  (click)="skipToContent($event)"
+>
+  Preskoči na vsebino
+</a>
+
+@if (isStandalone()) {
+  <main id="content" tabindex="-1" class="outline-none">
+    <router-outlet />
+  </main>
+} @else {
+  <div class="relative isolate flex min-h-dvh flex-col max-md:has-[app-nav]:pb-20">
+    <app-ambient />
+    <app-header />
+    <main id="content" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 outline-none sm:px-6 lg:px-8">
+      <router-outlet />
+    </main>
+    <app-footer />
+  </div>
+}
+
+<app-toasts />
+<app-confirm-dialog />

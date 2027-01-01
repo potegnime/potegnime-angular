@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="sl">
   <head>
     <meta charset="utf-8" />
     <title>potegni.me</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Torrent iskalnik" />
+    <meta name="description" content="Slovenski torrent iskalnik" />
     <meta name="keywords" content="Torrent, torrent iskalnik, torrent sledilnik, potegni.me, film, serija" />
     <meta name="author" content="Lan Lebar" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -25,12 +25,15 @@
     <meta name="twitter:title" content="potegni.me" />
     <meta name="twitter:description" content="Slovenski torrent sledilnik" />
     <meta name="twitter:image" content="https://potegni.me/assets/images/og-image.png" />
-    <meta name="theme-color" content="#121212" />
-
+    <meta name="theme-color" content="#0e0c12" />
   </head>
 
   <body>
-    <app-root></app-root>
+    <app-root>
+      <!-- Shown until Angular has restored the session -->
+      <div class="grid min-h-dvh place-items-center" role="status" aria-label="Nalaganje">
+        <img src="/icon.svg" alt="" width="56" height="56" class="animate-pulse rounded-2xl" />
+      </div>
+    </app-root>
   </body>
-  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.1.1/css/all.css" />
 </html>

@@ -1,74 +1,59 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { NgClass } from '@angular/common';
+import { finalize } from 'rxjs';
 
 import { AuthService } from '@features/auth/services/auth/auth.service';
-import { TokenService } from '@core/services/token/token.service';
-import { UserLoginDto } from '@features/auth/models/user-login.interface';
+import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
-import { ToastService } from '@core/services/toast/toast.service';
+import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
+import { ButtonDirective } from '@shared/ui/button.directive';
+import { FieldDirective } from '@shared/ui/field.directive';
 
 @Component({
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
-  styleUrls: ['./login-form.component.scss'],
-  imports: [ReactiveFormsModule, NgClass, LoadingSpinnerComponent, RouterLink],
-  standalone: true
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FormErrorComponent,
+    LoadingSpinnerComponent,
+    PasswordFieldComponent,
+    ButtonDirective,
+    FieldDirective
+  ]
 })
-export class LoginFormComponent implements OnInit {
-  private readonly formBuilder = inject(FormBuilder);
+export class LoginFormComponent {
   private readonly authService = inject(AuthService);
-  private readonly tokenService = inject(TokenService);
   private readonly router = inject(Router);
-  private readonly toastService = inject(ToastService);
 
-  protected loginForm!: FormGroup;
-  protected showLoginError: boolean = false;
-  protected triggerErrorAnimation: boolean = false;
-  protected loginErrorMessage: string = '';
-  protected showPassword: boolean = false;
-  protected isSubmitting: boolean = false;
-
-  public ngOnInit(): void {
-    this.loginForm = this.formBuilder.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required]
-    });
-  }
+  protected readonly loginForm = inject(NonNullableFormBuilder).group({
+    username: ['', Validators.required],
+    password: ['', Validators.required]
+  });
+  protected readonly error = signal<{ message: string } | null>(null);
+  protected readonly isSubmitting = signal(false);
 
   protected onSubmit(): void {
-    if (this.loginForm.valid && !this.isSubmitting) {
-      this.isSubmitting = true; // prevent multiple requests
+    if (this.isSubmitting()) return;
+    if (this.loginForm.invalid) {
+      this.error.set({ message: 'Vnesite uporabniško ime in geslo' });
+      return;
+    }
 
-      const userLoginDto: UserLoginDto = this.loginForm?.value;
-      this.authService.login(userLoginDto).subscribe({
-        next: (resp) => {
-          this.isSubmitting = false;
-          this.toastService.showSuccess('Prijava uspešna');
-
-          this.router.navigate(['/']);
-        },
+    this.isSubmitting.set(true);
+    this.error.set(null);
+    this.authService
+      .login(this.loginForm.getRawValue())
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: () => this.router.navigate(['/']),
         error: (err) => {
-          this.isSubmitting = false;
+          // Other errors are shown by HttpApiService
           if (err.status === 401) {
-            this.showLoginError = true;
-            this.loginErrorMessage = err.error.message;
-            this.handleErrorAnimation();
+            this.error.set({ message: err.error?.message ?? 'Napačno uporabniško ime ali geslo' });
           }
         }
       });
-    }
-  }
-
-  protected togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
-  }
-
-  private handleErrorAnimation() {
-    this.triggerErrorAnimation = true;
-    setTimeout(() => {
-      this.triggerErrorAnimation = false;
-    }, 300);
   }
 }

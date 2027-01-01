@@ -8,7 +8,7 @@ describe('DonatePageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [DonatePageComponent]
+      imports: [DonatePageComponent]
     });
     fixture = TestBed.createComponent(DonatePageComponent);
     component = fixture.componentInstance;

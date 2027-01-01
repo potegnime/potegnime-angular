@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+import { LogoComponent } from '@shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-auth-page',
   templateUrl: './auth-page.component.html',
-  styleUrls: ['./auth-page.component.scss'],
-  imports: [RouterOutlet, RouterLink],
-  standalone: true
+  imports: [RouterOutlet, RouterLink, LogoComponent]
 })
 export class AuthPageComponent {}

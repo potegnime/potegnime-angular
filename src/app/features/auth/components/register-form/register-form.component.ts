@@ -1,157 +1,85 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { NgClass } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { AuthService } from '@features/auth/services/auth/auth.service';
-import { UserRegisterDto } from '@features/auth/models/user-register.interface';
+import { FormErrorComponent } from '@features/auth/components/form-error/form-error.component';
+import { validateNewPassword } from '@features/auth/helpers/password-helper';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
+import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { ToastService } from '@core/services/toast/toast.service';
+import { ButtonDirective } from '@shared/ui/button.directive';
+import { CheckboxDirective, FieldDirective } from '@shared/ui/field.directive';
 
 @Component({
   selector: 'app-register-form',
   templateUrl: './register-form.component.html',
-  styleUrls: ['./register-form.component.scss'],
-  imports: [NgClass, ReactiveFormsModule, LoadingSpinnerComponent, RouterLink],
-  standalone: true
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FormErrorComponent,
+    LoadingSpinnerComponent,
+    PasswordFieldComponent,
+    ButtonDirective,
+    CheckboxDirective,
+    FieldDirective
+  ]
 })
-export class RegisterFormComponent implements OnInit {
-  private formBuilder = inject(FormBuilder);
+export class RegisterFormComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
-  registerForm!: FormGroup;
-  protected showRegisterError: boolean = false;
-  protected triggerErrorAnimation: boolean = false;
-  protected registerErrorMessage: string = '';
-  protected showPassword: boolean = false;
-  protected showPasswordConfirm: boolean = false;
-  protected agreeToTermsBool: boolean = false;
-  protected isSubmitting: boolean = false;
+  // Validated in validate(), which returns messages in the order of the fields
+  protected readonly registerForm = inject(NonNullableFormBuilder).group({
+    username: '',
+    email: '',
+    password: '',
+    passwordConfirm: '',
+    agreeToTerms: false
+  });
+  protected readonly error = signal<{ message: string } | null>(null);
+  protected readonly isSubmitting = signal(false);
 
-  public ngOnInit() {
-    this.registerForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-      password: ['', Validators.required],
-      passwordConfirm: ['', Validators.required],
-      agreeToTerms: [false, Validators.required]
-    });
+  protected onSubmit(): void {
+    if (this.isSubmitting()) return;
 
-    this.registerForm.valueChanges.subscribe((formValue) => {
-      if (this.agreeToTermsBool !== this.registerForm.value.agreeToTerms) {
-        this.agreeToTermsBool = this.registerForm.value.agreeToTerms;
-      }
-    });
-  }
+    const message = this.validate();
+    this.error.set(message ? { message } : null);
+    if (message) return;
 
-  protected togglePasswordVisibility(fieldNumber: number) {
-    if (fieldNumber === 1) {
-      this.showPassword = !this.showPassword;
-    } else if (fieldNumber === 2) {
-      this.showPasswordConfirm = !this.showPasswordConfirm;
-    }
-  }
-
-  protected onSubmit() {
-    // Username validation
-    if (this.registerForm?.value.username.length < 3) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Uporabniško ime mora vsebovati vsaj 3 znake';
-      this.handleErrorAnimation();
-      return;
-    }
-    if (this.registerForm?.value.username.length > 100) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Uporabniško ime ima lahko največ 100 znakov';
-      this.handleErrorAnimation();
-      return;
-    }
-    // Username cannot end with a trailing space
-    if (this.registerForm?.value.username.endsWith(' ')) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Uporabniško ime ne sme končati s presledkom';
-      this.handleErrorAnimation();
-      return;
-    }
-
-    // Password strength validation
-    // Length
-    if (this.registerForm?.value.password.length < 8) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Geslo mora vsebovati vsaj 8 znakov';
-      this.handleErrorAnimation();
-      return;
-    }
-    // Numbers
-    const numbers = /[0-9]/;
-    if (!numbers.test(this.registerForm?.value.password)) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Geslo mora vsebovati vsaj 1 številko';
-      this.handleErrorAnimation();
-      return;
-    }
-    // Special characters
-    /*
-    const specialCharacters = /[ !@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
-    if (!specialCharacters.test(this.registerForm?.value.password)) {
-        this.showRegisterError = true;
-        this.registerErrorMessage = 'Geslo mora vsebovati vsaj 1 posebni znak! (!, $, #, ...)';
-        return;
-    }
-    */
-
-    // Passwords match validation
-    if (this.registerForm?.value.password !== this.registerForm?.value.passwordConfirm) {
-      this.showRegisterError = true;
-      this.registerErrorMessage = 'Gesli se ne ujemata';
-      this.handleErrorAnimation();
-      return;
-    }
-
-    // Terms validation
-    if (!this.registerForm?.value.agreeToTerms) {
-      this.showRegisterError = true;
-      this.registerErrorMessage =
-        'Za nadaljevanje je potrebno strinjanje s spošnimi pogoji uporabe';
-      this.handleErrorAnimation();
-      return;
-    }
-
-    if (this.registerForm.valid && !this.isSubmitting) {
-      this.isSubmitting = true;
-
-      const userRegisterDto: UserRegisterDto = this.registerForm?.value;
-      this.authService.register(userRegisterDto).subscribe({
-        next: (resp) => {
-          this.isSubmitting = false;
+    const { username, email, password } = this.registerForm.getRawValue();
+    this.isSubmitting.set(true);
+    this.authService
+      .register({ username, email, password })
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: () => {
           this.toastService.showSuccess('Registracija uspešna');
           // Navigate to home (token is already set by AuthService)
           this.router.navigate(['/']);
         },
         error: (err) => {
-          this.isSubmitting = false;
-          if (err.status === 409) {
-            // User with this email or username already exists
-            this.showRegisterError = true;
-            this.registerErrorMessage = err.error.message;
-            this.handleErrorAnimation();
-          } else if (err.status === 400) {
-            // Fields missing error
-            this.showRegisterError = true;
-            this.registerErrorMessage = err.error.message;
-            this.handleErrorAnimation();
+          // 409: username or email taken, 400: missing fields
+          if (err.status === 409 || err.status === 400) {
+            this.error.set({ message: err.error?.message ?? 'Registracija ni uspela' });
           }
         }
       });
-    }
   }
 
-  private handleErrorAnimation() {
-    this.triggerErrorAnimation = true;
-    setTimeout(() => {
-      this.triggerErrorAnimation = false;
-    }, 300);
+  private validate(): string | null {
+    const { username, email, password, passwordConfirm, agreeToTerms } =
+      this.registerForm.getRawValue();
+
+    if (username.length < 3) return 'Uporabniško ime mora vsebovati vsaj 3 znake';
+    if (username.length > 100) return 'Uporabniško ime ima lahko največ 100 znakov';
+    if (username.endsWith(' ')) return 'Uporabniško ime ne sme končati s presledkom';
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) return 'Vnesite veljaven e-poštni naslov';
+    return (
+      validateNewPassword(password, passwordConfirm) ??
+      (agreeToTerms ? null : 'Za nadaljevanje je potrebno strinjanje s splošnimi pogoji uporabe')
+    );
   }
 }

@@ -2,8 +2,7 @@ export class AuthResetHelper {
   private static forgotPasswordTimeoutCacheKey = 'potegnime-forgot-password-timeout';
 
   public static setForgotPasswordTimeout(): void {
-    const timeout = new Date();
-    timeout.setMinutes(timeout.getUTCMinutes() + 2);
+    const timeout = new Date(Date.now() + 2 * 60 * 1000);
     localStorage.setItem(this.forgotPasswordTimeoutCacheKey, timeout.toISOString());
   }
 

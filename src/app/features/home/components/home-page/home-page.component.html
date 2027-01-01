@@ -1,5 +1,8 @@
-<app-home-header (loadingChange)="onHeaderLoadingChange($event)"></app-home-header>
-<app-home-torrent (loadingChange)="onTorrentLoadingChange($event)"></app-home-torrent>
-@if (isLoading) {
-  <app-loading-spinner [active]="isLoading" [overlay]="true"></app-loading-spinner>
-}
+<app-home-header [featured]="popular()" />
+<app-home-torrent
+  [popular]="popular()"
+  [topRated]="topRated()"
+  [nowPlaying]="nowPlaying()"
+  [state]="state()"
+  (retry)="load()"
+/>

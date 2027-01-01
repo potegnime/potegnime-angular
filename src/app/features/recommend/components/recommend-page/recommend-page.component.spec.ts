@@ -8,7 +8,7 @@ describe('RecommendPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [RecommendPageComponent]
+      imports: [RecommendPageComponent]
     });
     fixture = TestBed.createComponent(RecommendPageComponent);
     component = fixture.componentInstance;

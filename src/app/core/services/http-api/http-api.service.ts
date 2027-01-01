@@ -20,27 +20,29 @@ export class HttpApiService {
   public get<Response>(
     url: string,
     headers: HttpHeaders,
-    params: HttpParams | undefined = undefined
+    params: HttpParams | undefined = undefined,
+    notify = true
   ): Observable<Response> {
     const maintenanceError = this.checkMaintenance<Response>();
     if (maintenanceError) return maintenanceError;
 
     return this.httpClient
       .get<Response>(url, { headers: headers, params: params })
-      .pipe(catchError((error: HttpErrorResponse) => this.handleError(error)));
+      .pipe(catchError((error: HttpErrorResponse) => this.handleError(error, notify)));
   }
 
   public getBlob(
     url: string,
     headers: HttpHeaders,
-    params: HttpParams | undefined = undefined
+    params: HttpParams | undefined = undefined,
+    notify = true
   ): Observable<Blob> {
     const maintenanceError = this.checkMaintenance<Blob>();
     if (maintenanceError) return maintenanceError;
 
     return this.httpClient
       .get(url, { headers: headers, params: params, responseType: 'blob' })
-      .pipe(catchError((error: HttpErrorResponse) => this.handleError(error)));
+      .pipe(catchError((error: HttpErrorResponse) => this.handleError(error, notify)));
   }
 
   public post<Request, Response>(
@@ -82,7 +84,8 @@ export class HttpApiService {
       .pipe(catchError((error: HttpErrorResponse) => this.handleError(error)));
   }
 
-  private handleError(error: HttpErrorResponse): Observable<never> {
+  /** @param notify false when the caller shows the error itself */
+  private handleError(error: HttpErrorResponse, notify = true): Observable<never> {
     // cover valid error cases
     switch (error.status) {
       case 401:
@@ -99,7 +102,7 @@ export class HttpApiService {
         break;
       default:
         // All other unexpected errors
-        this.toastService.showError('Napaka na strežniku :(');
+        if (notify) this.toastService.showError('Napaka na strežniku :(');
         break;
     }
     return throwError(() => error);

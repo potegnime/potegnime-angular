@@ -1,40 +1,33 @@
-@if (isMyPage) {
-  <app-sudo-nav></app-sudo-nav>
+@if (isMyPage()) {
+  <app-sudo-nav />
 }
-@if (isLoading) {
-  <div class="d-flex justify-content-center my-4">
-    <app-loading-spinner [active]="isLoading" [overlay]="false"></app-loading-spinner>
+
+@if (user(); as user) {
+  <div class="flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-10" [class.pt-10]="!isMyPage()">
+    <img
+      [src]="profilePictureUrl()"
+      alt=""
+      width="192"
+      height="192"
+      class="size-32 rounded-3xl bg-raised object-cover ring-1 ring-white/10 sm:size-48"
+    />
+    <div class="min-w-0">
+      <h1 class="text-4xl font-semibold tracking-[-0.03em] wrap-anywhere sm:text-6xl">{{ user.username }}</h1>
+      <dl class="mt-6 flex gap-12">
+        <div>
+          <dt class="text-sm text-faint">Vloga</dt>
+          <dd class="mt-1 font-medium">{{ role() }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-faint">Član od</dt>
+          <dd class="mt-1 font-medium">{{ user.joined | date: 'd. M. y' }}</dd>
+        </div>
+      </dl>
+    </div>
   </div>
 } @else {
-  <div class="row container-profile" [ngClass]="{ 'mt-2': !isMyPage }">
-    <div class="row profile-info">
-      <div class="row user-data mb-3">
-        <div class="col-12 col-lg-3 img-cont">
-          <img
-            [src]="profilePictureUrl"
-            [alt]="displayUserName"
-            [title]="displayUserName"
-            class="profile-pic"
-            width="200"
-            height="200"
-          />
-        </div>
-
-        <div class="col-12 col-lg-9 name-cont">
-          <div class="username-cont">
-            <h3 class="m-0 p-0 username">
-              {{ displayUserName }}
-            </h3>
-            <p class="role mt-1">
-              {{ displayRole }}
-            </p>
-            <div class="title">Pridružil dne</div>
-            <div class="value">
-              {{ displayJoined | date: 'd.M.y' }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="flex animate-pulse items-center gap-10 pt-10" role="status" aria-label="Nalaganje">
+    <div class="size-32 rounded-3xl bg-white/8 sm:size-48"></div>
+    <div class="h-12 w-60 rounded-xl bg-white/8"></div>
   </div>
 }

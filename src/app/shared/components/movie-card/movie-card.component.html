@@ -1,0 +1,39 @@
+<a
+  routerLink="/search"
+  [queryParams]="{ q: movie().title }"
+  class="group block rounded-xl outline-offset-4"
+  (mouseenter)="light()"
+  (mouseleave)="leave()"
+  (focus)="light()"
+>
+  <div class="relative aspect-2/3 overflow-hidden rounded-xl bg-raised shadow-lg ring-1 shadow-black/30 ring-white/10">
+    @if (movie().imageUrl; as path) {
+      <img
+        [src]="image(path, 'w342')"
+        [srcset]="image(path, 'w342') + ' 1x, ' + image(path, 'w500') + ' 2x'"
+        alt=""
+        width="342"
+        height="513"
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover transition duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none"
+      />
+    } @else {
+      <div class="grid size-full place-items-center text-faint"><app-icon name="film" class="size-10" /></div>
+    }
+    @if (showDescription() && movie().description) {
+      <div
+        class="absolute inset-0 flex items-end bg-linear-to-t from-black/95 via-black/75 to-black/20 p-4 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:hidden"
+      >
+        <p class="line-clamp-8 text-sm leading-5 text-white/90">{{ movie().description }}</p>
+      </div>
+    }
+  </div>
+  <h3 class="mt-3 line-clamp-2 text-[0.9375rem] leading-5 font-medium transition-colors group-hover:text-accent">
+    {{ movie().title }}
+  </h3>
+  <p class="mt-1 truncate text-sm text-faint">{{ meta() }}</p>
+  @if (showDescription()) {
+    <p class="mt-2 hidden text-sm leading-5 text-soft pointer-coarse:line-clamp-3">{{ movie().description }}</p>
+  }
+</a>

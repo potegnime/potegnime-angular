@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AsapiInterceptor } from './api.interceptor';
+import { ApiInterceptor } from './api.interceptor';
 
-describe('AsapiInterceptor', () => {
+describe('ApiInterceptor', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [AsapiInterceptor]
+      providers: [ApiInterceptor]
     })
   );
 
   it('should be created', () => {
-    const interceptor: AsapiInterceptor = TestBed.inject(AsapiInterceptor);
+    const interceptor: ApiInterceptor = TestBed.inject(ApiInterceptor);
     expect(interceptor).toBeTruthy();
   });
 });

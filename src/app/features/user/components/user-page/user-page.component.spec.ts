@@ -8,7 +8,7 @@ describe('UserPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [UserPageComponent]
+      imports: [UserPageComponent]
     });
     fixture = TestBed.createComponent(UserPageComponent);
     component = fixture.componentInstance;

@@ -1,24 +1,25 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TokenService {
-  private token: string | undefined;
+  // Signal, so the header and footer follow login and logout
+  private readonly token = signal<string | undefined>(undefined);
 
   public getToken(): string | undefined {
-    return this.token;
+    return this.token();
   }
 
   public setToken(token: string): void {
-    this.token = token;
+    this.token.set(token);
   }
 
   public deleteToken(): void {
-    this.token = undefined;
+    this.token.set(undefined);
   }
 
   public tokenExists(): boolean {
-    return this.token !== undefined;
+    return this.token() !== undefined;
   }
 }

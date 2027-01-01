@@ -13,15 +13,26 @@ export abstract class BaseHttpService {
   private readonly httpApiService = inject(HttpApiService);
   private readonly configService = inject(ConfigService);
 
-  protected getJson<Response>(urlPath: string, apiType: ApiType = ApiType.Api) {
+  protected getJson<Response>(urlPath: string, apiType: ApiType = ApiType.Api, notify = true) {
     return this.httpApiService.get<Response>(
       this.createUrl(urlPath, apiType),
-      this.createHeaders()
+      this.createHeaders(),
+      undefined,
+      notify
     );
   }
 
-  protected getBlob(urlPath: string, apiType: ApiType = ApiType.Api): Observable<Blob> {
-    return this.httpApiService.getBlob(this.createUrl(urlPath, apiType), this.createHeaders());
+  protected getBlob(
+    urlPath: string,
+    apiType: ApiType = ApiType.Api,
+    notify = true
+  ): Observable<Blob> {
+    return this.httpApiService.getBlob(
+      this.createUrl(urlPath, apiType),
+      this.createHeaders(),
+      undefined,
+      notify
+    );
   }
 
   protected postJson<Request, Response>(

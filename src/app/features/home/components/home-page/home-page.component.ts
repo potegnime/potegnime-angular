@@ -1,29 +1,42 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { HomeHeaderComponent } from '@features/home/components/home-header/home-header.component';
 import { HomeTorrentComponent } from '@features/home/components/home-torrent/home-torrent.component';
-import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
+import { TmdbMovieResponse } from '@models/tmdb-movie-response.interface';
+import { AmbientService } from '@shared/services/ambient/ambient.service';
+import { ExploreService } from '@shared/services/explore/explore.service';
 
 @Component({
   selector: 'app-home-page',
   templateUrl: './home-page.component.html',
-  styleUrls: ['./home-page.component.scss'],
-  imports: [HomeHeaderComponent, HomeTorrentComponent, LoadingSpinnerComponent],
-  standalone: true
+  imports: [HomeHeaderComponent, HomeTorrentComponent]
 })
 export class HomePageComponent {
-  protected headerLoading: boolean = false;
-  protected torrentLoading: boolean = false;
+  private readonly exploreService = inject(ExploreService);
+  private readonly ambient = inject(AmbientService);
 
-  get isLoading(): boolean {
-    return this.headerLoading || this.torrentLoading;
+  protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
+  protected readonly popular = signal<TmdbMovieResponse[]>([]);
+  protected readonly topRated = signal<TmdbMovieResponse[]>([]);
+  protected readonly nowPlaying = signal<TmdbMovieResponse[]>([]);
+
+  constructor() {
+    this.load();
   }
 
-  onHeaderLoadingChange(isLoading: boolean): void {
-    this.headerLoading = isLoading;
-  }
-
-  onTorrentLoadingChange(isLoading: boolean): void {
-    this.torrentLoading = isLoading;
+  protected load(): void {
+    this.state.set('loading');
+    this.exploreService
+      .explore(['now_playing', 'popular', 'top_rated'], 'en-US', 1, 'US')
+      .subscribe({
+        next: (sections) => {
+          this.popular.set(sections.popular ?? []);
+          this.topRated.set(sections.top_rated ?? []);
+          this.nowPlaying.set(sections.now_playing ?? []);
+          this.ambient.show(sections.popular?.[0]?.imageUrl);
+          this.state.set('ready');
+        },
+        error: () => this.state.set('error')
+      });
   }
 }

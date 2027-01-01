@@ -1,149 +1,102 @@
-<app-sudo-nav></app-sudo-nav>
-<div class="row">
-  <div class="col-3">
-    <nav>
-      <ul class="flex-column">
-        <li>
-          <a class="side-link" (click)="scrollToSection('recommend')">Izbrani torrenti</a>
-        </li>
-        <li>
-          <a class="side-link" (click)="scrollToSection('nadzor')">Nadzor uporabnikov</a>
-        </li>
-        <li>
-          <a class="side-link" (click)="scrollToSection('requests')">Prošnje za nalaglce</a>
-        </li>
-      </ul>
-    </nav>
-  </div>
+<app-sudo-nav />
+<h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Administracija</h1>
 
-  <div class="col-9">
-    <div class="admin-section" id="recommend">
-      <h3>Izbrani torrenti</h3>
-      <hr />
-      <form [formGroup]="setRecommendationForm" (ngSubmit)="onSetRecommendationFormSubmit()">
-        <div class="change-container">
-          <label for="set-recommendation-date">Datum:</label>
+<div class="mt-4 divide-y divide-line">
+  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="recommend">
+    <div>
+      <h2 id="recommend" class="text-lg font-semibold">Film in serija dneva</h2>
+      <p class="mt-1 text-sm text-faint">Izbrani naslov se uporabnikom ponudi na prvi strani.</p>
+    </div>
+    <form [formGroup]="setRecommendationForm" (ngSubmit)="onSetRecommendationFormSubmit()" class="flex flex-col gap-5">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="set-recommendation-date" class="mb-2 block text-sm font-medium">Datum</label>
           <input
+            uiField
             type="date"
-            name="set-recommendation-date"
             id="set-recommendation-date"
             formControlName="date"
-            class="input"
-            (change)="onRecommendationDateChanged()"
+            (change)="loadRecommendation()"
           />
         </div>
-        <div class="change-container">
-          <label for="set-recommendation-type">Tip:</label>
+        <div>
+          <label for="set-recommendation-type" class="mb-2 block text-sm font-medium">Tip</label>
           <select
-            name="set-recommendation-type"
+            uiSelect
             id="set-recommendation-type"
             formControlName="type"
-            class="input"
-            (change)="onRecommendationTypeChange($event.target)"
+            class="h-12! w-full"
+            (change)="loadRecommendation()"
           >
             <option value="movie">Film</option>
             <option value="series">Serija</option>
           </select>
         </div>
-        <div class="change-container">
-          <label for="set-recommendation-name">Naslov:</label>
-          <input
-            type="text"
-            name="set-recommendation-name"
-            id="set-recommendation-name"
-            formControlName="name"
-            class="input"
-          />
-        </div>
+      </div>
+      <div>
+        <label for="set-recommendation-name" class="mb-2 block text-sm font-medium">Naslov</label>
+        <input uiField type="text" id="set-recommendation-name" formControlName="name" autocomplete="off" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" uiButton>Shrani naslov</button>
+        @if (hasRecommendation()) {
+          <button type="button" uiButton="danger" (click)="onDeleteRecommendation()">Izbriši naslov</button>
+        }
+      </div>
+    </form>
+  </section>
 
-        <div class="row">
-          <div class="col-6 left-button-container">
-            <button type="submit" class="button" id="save-recommendation-button">Shrani spremembe</button>
-          </div>
-          <div class="col-6 right-button-container">
-            <button
-              type="button"
-              class="button danger-button button col-6"
-              id="delete-recommendation-button"
-              (click)="onDeleteTodaysRecommendation()"
-            >
-              Izbriši izbran torrent
-            </button>
-          </div>
-        </div>
-      </form>
+  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="nadzor">
+    <div>
+      <h2 id="nadzor" class="text-lg font-semibold">Nadzor uporabnikov</h2>
+      <p class="mt-1 text-sm text-faint">Poiščite uporabnika po točnem uporabniškem imenu.</p>
     </div>
-
-    <div class="admin-section" id="nadzor">
-      <h3>Nadzor uporabnikov</h3>
-      <hr />
+    <div>
       <form [formGroup]="userControlForm" (ngSubmit)="onUserControlFormSubmit()">
-        <div class="change-container">
-          <label for="user-control-username">Uporabniško ime:</label>
+        <label for="user-control-username" class="mb-2 block text-sm font-medium">Uporabniško ime</label>
+        <div class="flex gap-2">
           <input
+            uiField
             type="text"
-            name="user-control-username"
             id="user-control-username"
             formControlName="username"
-            class="input"
+            autocomplete="off"
+            autocapitalize="none"
           />
+          <button type="submit" uiButton="secondary" class="h-12!" [attr.aria-busy]="isSearching()">Poišči</button>
         </div>
-        <button type="submit" class="button">Išči</button>
       </form>
 
-      <div class="row">
-        @if (this.foundUser === null && userControlForm.touched) {
-          <p class="error-text">Uporabnik s tem uporabniškim imenom ne obstaja!</p>
+      <div aria-live="polite">
+        @if (userNotFound()) {
+          <p class="mt-4 text-sm font-medium text-bad">Uporabnik s tem uporabniškim imenom ne obstaja.</p>
         }
-        <div class="col-8">
-          @if (this.foundUser !== null) {
-            <div class="user-display-container">
-              <p class="text-center">
-                Uporabniško ime:
-                {{ foundUser?.username }}
-              </p>
-              <p class="text-center">Role: {{ foundUser?.role }}</p>
-              <img [src]="profilePictureUrl" [alt]="foundUser?.username" id="profile-pic" />
-            </div>
-          }
-        </div>
-        @if (this.foundUser !== null) {
-          <div class="col-4">
-            <form [formGroup]="userRoleChangeForm">
-              <label for="changeUserRole">Spremeni role</label>
-              <select
-                name="changeUserRole"
-                id="changeUserRole"
-                class="input"
-                formControlName="role"
-                (change)="onUserRoleChangeForm()"
-              >
-                <option value="user">Uporabnik</option>
-                <option value="uploader">Nalagalec</option>
-                <option value="admin">Admin</option>
-              </select>
-            </form>
-            <button class="button" class="danger-button button" id="delete-profile-button" (click)="onDeleteUser()">
-              Izbriši uporabnika
-            </button>
+        @if (foundUser(); as user) {
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <img
+              [src]="profilePictureUrl()"
+              alt=""
+              width="56"
+              height="56"
+              class="size-14 rounded-xl bg-raised object-cover"
+            />
+            <p class="min-w-0 flex-1 truncate font-medium">{{ user.username }}</p>
+            <select #role uiSelect aria-label="Vloga" (change)="onUserRoleChange(role)">
+              @for (option of roles; track option.value) {
+                <option [value]="option.value" [selected]="option.value === user.role.toLowerCase()">
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+            <button type="button" uiButton="danger" class="h-10! px-4!" (click)="onDeleteUser()">Izbriši</button>
           </div>
         }
       </div>
     </div>
+  </section>
 
-    <div class="admin'section" id="requests">
-      <h3>Prošnje za nalaglce</h3>
-      <!-- TODO check if any requests, pageable, accept/deny, response message -->
-      <hr />
-      <div class="row">
-        <ul>
-          @for (request of uploaderRequests; track request) {
-            <li>
-              <p>{{ request }}</p>
-            </li>
-          }
-        </ul>
-      </div>
-    </div>
-  </div>
+  <section class="grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[18rem_minmax(0,36rem)]" aria-labelledby="requests">
+    <h2 id="requests" class="text-lg font-semibold">Prošnje za nalagalce</h2>
+    <p class="text-soft">Pregled prošenj še ni na voljo.</p>
+  </section>
 </div>

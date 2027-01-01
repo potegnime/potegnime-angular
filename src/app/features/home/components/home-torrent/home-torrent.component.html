@@ -1,94 +1,61 @@
-<h2><a routerLink="/explore">Razišči</a></h2>
-<div class="row home-torrents">
-  <table class="top-rec-table">
-    <thead>
-      <tr>
-        <th scope="col" class="text-center">Popularno</th>
-        <th scope="col" class="text-center">Najbolj ocenjeno</th>
-        <th scope="col" class="text-center">Zdaj v kinu</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>
-          <ul class="list-unstyled">
-            @for (movie of popularMovies | slice: 0 : 5; track movie) {
-              <li class="d-flex align-items-start mb-2 li-movie" (click)="searchTitle(movie.title)">
+@if (state() === 'error') {
+  <div class="flex flex-col items-start gap-4">
+    <p class="text-lg text-soft">Priporočil trenutno ne moremo naložiti. Iskanje deluje kot običajno.</p>
+    <button type="button" uiButton="secondary" (click)="retry.emit()">Poskusi znova</button>
+  </div>
+} @else {
+  <div class="flex flex-col gap-20">
+    <app-movie-shelf heading="Popularno" section="popular" [movies]="popular()" />
+
+    <section aria-labelledby="top-rated">
+      <div class="mb-6 flex items-baseline justify-between gap-4">
+        <h2 id="top-rated" class="text-2xl font-semibold tracking-tight sm:text-3xl">Najbolj ocenjeno</h2>
+        <a
+          routerLink="/explore"
+          [queryParams]="{ s: 'topRated' }"
+          class="text-sm font-medium text-soft transition-colors hover:text-ink"
+          aria-label="Ogled vseh: Najbolj ocenjeno"
+          >Ogled vseh</a
+        >
+      </div>
+      <ol class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+        @for (movie of topRated().slice(0, 9); track movie.title; let i = $index) {
+          <li>
+            <a
+              routerLink="/search"
+              [queryParams]="{ q: movie.title }"
+              class="group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/6"
+              (mouseenter)="light(movie)"
+              (focus)="light(movie)"
+            >
+              <span class="w-5 text-right text-lg font-medium text-faint tabular-nums">{{ i + 1 }}</span>
+              @if (movie.imageUrl; as path) {
                 <img
-                  [src]="posterUrl + movie.imageUrl"
-                  class="img-fluid mr-2"
-                  alt="{{ movie.title }}"
-                  width="50"
-                  height="75"
+                  [src]="image(path, 'w185')"
+                  alt=""
+                  width="56"
+                  height="84"
+                  loading="lazy"
+                  class="h-21 w-14 rounded-lg bg-raised object-cover ring-1 ring-white/10"
                 />
-                <div class="m-auto">
-                  <h5 class="mb-0">
-                    {{ movie.title }}
-                  </h5>
-                  <p class="genres">
-                    {{ movie.genres.join(', ') }}
-                  </p>
-                </div>
-              </li>
-            }
-            <li class="li-more" (click)="seeMore('popular')">
-              <p>Ogled vseh...</p>
+              }
+              <span class="min-w-0">
+                <span class="line-clamp-2 leading-5 font-medium">{{ movie.title }}</span>
+                <span class="mt-1 block truncate text-sm text-faint">{{ movie.genres.join(', ') }}</span>
+              </span>
+            </a>
+          </li>
+        } @empty {
+          @for (row of skeleton; track row) {
+            <li class="flex animate-pulse items-center gap-4 py-3">
+              <span class="h-21 w-14 rounded-lg bg-white/8"></span>
+              <span class="h-4 w-40 rounded bg-white/8"></span>
             </li>
-          </ul>
-        </td>
-        <td>
-          <ul class="list-unstyled">
-            @for (movie of topRatedMovies | slice: 0 : 5; track movie) {
-              <li class="d-flex align-items-start mb-2 li-movie" (click)="searchTitle(movie.title)">
-                <img
-                  [src]="posterUrl + movie.imageUrl"
-                  class="img-fluid mr-2"
-                  alt="{{ movie.title }}"
-                  width="50"
-                  height="75"
-                />
-                <div class="m-auto">
-                  <h5 class="mb-0">
-                    {{ movie.title }}
-                  </h5>
-                  <p class="genres">
-                    {{ movie.genres.join(', ') }}
-                  </p>
-                </div>
-              </li>
-            }
-            <li class="li-more" (click)="seeMore('topRated')">
-              <p>Ogled vseh...</p>
-            </li>
-          </ul>
-        </td>
-        <td>
-          <ul class="list-unstyled">
-            @for (movie of nowPlayingMovies | slice: 0 : 5; track movie) {
-              <li class="d-flex align-items-start mb-2 li-movie" (click)="searchTitle(movie.title)">
-                <img
-                  [src]="posterUrl + movie.imageUrl"
-                  class="img-fluid mr-2"
-                  alt="{{ movie.title }}"
-                  width="50"
-                  height="75"
-                />
-                <div class="m-auto">
-                  <h5 class="mb-0">
-                    {{ movie.title }}
-                  </h5>
-                  <p class="genres">
-                    {{ movie.genres.join(', ') }}
-                  </p>
-                </div>
-              </li>
-            }
-            <li class="li-more" (click)="seeMore('nowPlaying')">
-              <p>Ogled vseh...</p>
-            </li>
-          </ul>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+          }
+        }
+      </ol>
+    </section>
+
+    <app-movie-shelf heading="Zdaj v kinu" section="nowPlaying" [movies]="nowPlaying()" />
+  </div>
+}

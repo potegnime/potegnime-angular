@@ -1,8 +1,8 @@
-import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import { SearchRequestDto } from '@features/search/models/search-request.interface';
+import { SearchResponse } from '@features/search/models/torrent.interface';
 import { TorrentCategories } from '@features/search/models/torrent-categories.interface';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { ApiType } from '@core/enums/api-type.enum';
@@ -11,22 +11,20 @@ import { ApiType } from '@core/enums/api-type.enum';
   providedIn: 'root'
 })
 export class SearchService extends BaseHttpService {
-  private readonly router = inject(Router);
-
-  public searchTorrents(searchRequestDto: SearchRequestDto): Observable<any> {
+  public searchTorrents(searchRequestDto: SearchRequestDto): Observable<SearchResponse> {
     // Build URL
-    let url = `search?query=${searchRequestDto.query}`;
+    let url = `search?query=${encodeURIComponent(searchRequestDto.query)}`;
     if (searchRequestDto.category && searchRequestDto.category !== 'All') {
-      url += `&category=${searchRequestDto.category}`;
+      url += `&category=${encodeURIComponent(searchRequestDto.category)}`;
     }
     if (searchRequestDto.source && searchRequestDto.source !== 'All') {
-      url += `&source=${searchRequestDto.source.toLowerCase()}`;
+      url += `&source=${encodeURIComponent(searchRequestDto.source.toLowerCase())}`;
     }
     if (searchRequestDto.limit) {
       url += `&limit=${searchRequestDto.limit}`;
     }
 
-    return this.getJson<any>(url);
+    return this.getJson<SearchResponse>(url);
   }
 
   public getCategories(): Observable<TorrentCategories> {
@@ -41,35 +39,7 @@ export class SearchService extends BaseHttpService {
     return of(categories);
   }
 
-  public onSearchComponent(
-    query: string,
-    category: string | null,
-    source: string | null,
-    limit: string | null,
-    sort: string | null
-  ): void {
-    // Build query params
-    let queryParams = {};
-    if (query) {
-      queryParams = { ...queryParams, q: query };
-    }
-    if (category) {
-      queryParams = { ...queryParams, category: category };
-    }
-    if (source) {
-      queryParams = { ...queryParams, source: source };
-    }
-    if (limit) {
-      queryParams = { ...queryParams, limit: limit };
-    }
-    if (sort) {
-      queryParams = { ...queryParams, sort: sort };
-    }
-
-    this.router.navigate(['/search'], { queryParams: queryParams });
-  }
-
   protected override getJson<Response>(urlPath: string, apiType?: ApiType): Observable<Response> {
-    return super.getJson<Response>(urlPath, ApiType.Scraper);
+    return super.getJson<Response>(urlPath, ApiType.Scraper, false);
   }
 }

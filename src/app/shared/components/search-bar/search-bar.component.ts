@@ -1,44 +1,39 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, booleanAttribute, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { SearchService } from '@features/search/services/search/search.service';
 import { ToastService } from '@core/services/toast/toast.service';
+import { IconComponent } from '@shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-search-bar',
   templateUrl: './search-bar.component.html',
-  styleUrls: ['./search-bar.component.scss'],
-  imports: [ReactiveFormsModule],
-  standalone: true
+  imports: [IconComponent],
+  host: { class: 'block', role: 'search' }
 })
-export class SearchBarComponent implements OnInit {
-  private readonly formBuilder = inject(FormBuilder);
+export class SearchBarComponent {
   private readonly toastService = inject(ToastService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly searchService = inject(SearchService);
+  private readonly router = inject(Router);
 
-  searchForm!: FormGroup;
+  /** The big field used on the home and search pages */
+  public readonly large = input(false, { transform: booleanAttribute });
 
-  public ngOnInit(): void {
-    this.searchForm = this.formBuilder.group({
-      query: ['', Validators.required]
-    });
+  protected readonly query = signal('');
 
-    this.route.queryParamMap.subscribe((params) => {
-      const query = params.get('q') || '';
-      this.searchForm.patchValue({ query });
-    });
+  constructor() {
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => this.query.set(params.get('q') ?? ''));
   }
 
-  protected onSearch(): void {
-    // Use search service onSearch method
-    if (!this.searchForm.valid) {
+  protected onSearch(event: Event): void {
+    event.preventDefault();
+    const q = this.query().trim();
+    if (!q) {
       this.toastService.showWarning('Vnesite izraz za iskanje');
       return;
     }
-
-    // Use search service onSearch method
-    this.searchService.onSearchComponent(this.searchForm.value.query, null, null, null, null);
+    // On the search page this keeps the selected source, category and sort
+    this.router.navigate(['/search'], { queryParams: { q }, queryParamsHandling: 'merge' });
   }
 }

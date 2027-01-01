@@ -8,7 +8,7 @@ describe('SearchPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchResultsComponent]
+      imports: [SearchResultsComponent]
     });
     fixture = TestBed.createComponent(SearchResultsComponent);
     component = fixture.componentInstance;

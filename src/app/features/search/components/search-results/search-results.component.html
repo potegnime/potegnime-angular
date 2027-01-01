@@ -1,182 +1,139 @@
-<app-search-bar-search class="row"></app-search-bar-search>
-<app-search-help class="row"></app-search-help>
-@if (searchResults.length > 0) {
-  <div class="row search-results mb-4">
-    <table class="dark-table">
-      <thead>
-        <tr>
-          <th scope="col" class="no-select" (click)="sortRowColumnClick('name')">Datoteka</th>
-          <th scope="col" class="text-center no-select" (click)="sortRowColumnClick('uploader')">Uploader</th>
-          <th scope="col" class="text-center no-select" (click)="sortRowColumnClick('size')">Velikost</th>
-          <th scope="col" class="text-center no-select" title="Seeds" (click)="sortRowColumnClick('se')">SE</th>
-          <th scope="col" class="text-center no-select" title="Peers" (click)="sortRowColumnClick('pe')">PE</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (torrent of searchResults; track torrent) {
-          @if (!torrent.expanded) {
-            <tr (click)="toggleRow(torrent)" title="{{ torrent.title }}">
-              <td>
-                <div class="d-flex align-items-center">
-                  <div>
-                    @if (torrent.source.toLowerCase() === 'native') {
-                      <img src="assets/images/logo.png" alt="{{ torrent.title }} Image" width="50" />
-                    }
-                    @if (torrent.source.toLowerCase() === 'none') {
-                      <img
-                        src="assets/images/no-image.png"
-                        alt="{{ torrent.title }} Image"
-                        width="50"
-                        class="mr-2 p-2"
-                      />
-                    }
-                    @if (torrent.source.toLowerCase() === 'thepiratebay') {
-                      <img src="assets/images/tpb.png" alt="{{ torrent.title }} Image" width="50" />
-                    }
-                    @if (torrent.source.toLowerCase() === 'yts') {
-                      <img src="assets/images/yts.png" alt="{{ torrent.title }} Image" width="50" />
-                    }
-                    @if (torrent.source.toLowerCase() === 'eztv') {
-                      <img src="assets/images/eztv.png" alt="{{ torrent.title }} Image" width="50" />
-                    }
-                    @if (torrent.source.toLowerCase() === 'torrentproject') {
-                      <img src="assets/images/torrentproject.png" alt="{{ torrent.title }} Image" width="50" />
-                    }
-                  </div>
-                  <div class="title-container">
-                    <h4>{{ torrent.title }}</h4>
-                  </div>
-                </div>
-              </td>
-              <td
-                [ngClass]="{
-                  native: torrent.source.toLowerCase() === 'native',
-                  tpb: torrent.source.toLowerCase() === 'thepiratebay',
-                  yts: torrent.source.toLowerCase() === 'yts',
-                  eztv: torrent.source.toLowerCase() === 'eztv',
-                  torrentproject: torrent.source.toLowerCase() === 'torrentproject'
-                }"
-              >
-                <a href="{{ getUploaderUrl(torrent) }}" target="_blank">
-                  {{ torrent.source | torrentSource }}
-                </a>
-              </td>
-              <td>{{ torrent.size }}</td>
-              <td>
-                {{ displaySePe(torrent.seeds) }}
-              </td>
-              <td>
-                {{ displaySePe(torrent.peers) }}
-              </td>
-            </tr>
-          }
-          @if (torrent.expanded) {
-            <tr (click)="toggleRow(torrent)" title="{{ torrent.title }}">
-              <td class="m-0 p-0" colspan="5">
-                <div class="expanded-info">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center w-100">
-                      @if (torrent.source.toLowerCase() === 'thepiratebay') {
-                        <img src="assets/images/tpb.png" alt="{{ torrent.title }} Image" width="100" class="mr-3" />
-                      }
-                      @if (torrent.source.toLowerCase() === 'yts') {
-                        <img src="assets/images/yts.png" alt="{{ torrent.title }} Image" width="100" class="mr-3" />
-                      }
-                      @if (torrent.source.toLowerCase() === 'torrentproject') {
-                        <img
-                          src="assets/images/torrentproject.png"
-                          alt="{{ torrent.title }} Image"
-                          width="100"
-                          class="mr-3"
-                        />
-                      }
-                      @if (torrent.source.toLowerCase() === 'eztv') {
-                        <img src="assets/images/eztv.png" alt="{{ torrent.title }} Image" width="50" class="mr-3" />
-                      }
-                      <div class="w-100 title-container">
-                        <h4>
-                          {{ torrent.title }}
-                        </h4>
-                        <div class="d-flex justify-content-between align-items-center">
-                          <div class="expanded-details-container d-flex justify-content-between align-items-center">
-                            <div class="expanded-details">
-                              <p>Velikost</p>
-                              <p>
-                                {{ torrent.size }}
-                              </p>
-                            </div>
-                            <div class="expanded-details">
-                              <p>Seeds</p>
-                              <p>
-                                {{ displaySePe(torrent.seeds) }}
-                              </p>
-                            </div>
-                            <div class="expanded-details">
-                              <p>Peers</p>
-                              <p>
-                                {{ displaySePe(torrent.peers) }}
-                              </p>
-                            </div>
-                            <div class="expanded-details">
-                              <p>Naloženo</p>
-                              <p>
-                                {{ displayTime(torrent.time) }}
-                              </p>
-                            </div>
-                          </div>
-                          <div class="buttons-container">
-                            <button
-                              #copyButton
-                              class="action-button copy-button"
-                              title="Kopiraj magnet link"
-                              (click)="copy($event, copyButton, torrent.url)"
-                            >
-                              <img src="assets/images/copy.png" alt="Kopiraj magnet link" />
-                              <p>
-                                {{ copyText }}
-                              </p>
-                            </button>
-                            <button
-                              [disabled]="isDownloadingTorrentFile"
-                              #downloadButton
-                              class="action-button download-button"
-                              title="Potegni me"
-                              (click)="download($event, torrent.url, torrent.title)"
-                            >
-                              <img src="assets/images/download-green.png" alt="Potegni me" />
-                              <p>
-                                {{ downloadText }}
-                              </p>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          }
+<h1 class="sr-only">Iskanje</h1>
+<app-search-bar-search class="block pt-6 sm:pt-10" />
+
+<div class="mt-10" aria-live="polite">
+  @switch (search().status) {
+    @case ('loading') {
+      <p class="mb-4 text-soft">Iščemo »{{ query() }}« po vseh virih …</p>
+      <div class="divide-y divide-line" aria-hidden="true">
+        @for (row of skeleton; track row) {
+          <div class="flex animate-pulse items-center gap-6 py-5">
+            <div class="flex-1">
+              <div class="h-4 w-3/5 rounded bg-white/8"></div>
+              <div class="mt-3 h-3 w-32 rounded bg-white/8"></div>
+            </div>
+            <div class="hidden h-4 w-52 rounded bg-white/8 sm:block"></div>
+            <div class="hidden h-10 w-40 rounded-xl bg-white/8 sm:block"></div>
+          </div>
         }
-      </tbody>
-    </table>
-  </div>
-}
+      </div>
+    }
 
-@if (displayLoadingSpinner) {
-  <div class="loading-spinner mb-4">
-    <app-loading-spinner [active]="displayLoadingSpinner"></app-loading-spinner>
-  </div>
-}
+    @case ('error') {
+      <div class="flex flex-col items-start gap-4">
+        <h2 class="text-2xl font-semibold tracking-tight">Iskanje ni uspelo</h2>
+        <p class="text-soft">{{ search().message }}</p>
+        <button type="button" uiButton="secondary" (click)="retry()">Poskusi znova</button>
+      </div>
+    }
 
-@if (noResults) {
-  <div class="no-results mb-4">
-    <h3>Ni rezultatov :(</h3>
-  </div>
-}
+    @case ('ready') {
+      @if (torrents().length === 0) {
+        <h2 class="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
+          Ni rezultatov za »{{ query() }}«
+        </h2>
+        <p class="mt-2 max-w-prose text-soft">Poskusite z angleškim naslovom, krajšim izrazom ali izberite drug vir.</p>
+      } @else {
+        <p class="mb-2 wrap-anywhere text-soft">{{ countLabel() }} za »{{ query() }}«</p>
+        <table class="w-full table-fixed border-collapse max-lg:block">
+          <thead class="max-lg:sr-only">
+            <tr class="border-b border-line">
+              @for (column of columns; track column.id) {
+                <th
+                  scope="col"
+                  class="py-3 text-sm font-medium"
+                  [class]="column.class"
+                  [attr.aria-sort]="ariaSort(column.id)"
+                >
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded transition-colors"
+                    [class]="ariaSort(column.id) ? 'text-ink' : 'text-faint hover:text-ink'"
+                    (click)="sortBy(column.id)"
+                  >
+                    {{ column.label }}
+                    @if (ariaSort(column.id); as direction) {
+                      <app-icon [name]="direction === 'ascending' ? 'arrow-up' : 'arrow-down'" class="size-3.5" />
+                    }
+                  </button>
+                </th>
+              }
+              <th scope="col" class="w-60"><span class="sr-only">Prenos</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line max-lg:block">
+            @for (torrent of torrents(); track $index) {
+              <tr
+                class="group transition-colors max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:py-4 lg:hover:bg-white/4"
+              >
+                <td class="py-4 pr-6 max-lg:w-full max-lg:p-0">
+                  <p class="line-clamp-2 leading-snug font-medium wrap-anywhere" [title]="torrent.title">
+                    {{ torrent.title }}
+                  </p>
+                  <p class="mt-1 text-sm text-faint">
+                    @if (sourceUrl(torrent.source); as url) {
+                      <a [href]="url" target="_blank" rel="noopener" class="transition-colors hover:text-ink">{{
+                        torrent.source | torrentSource
+                      }}</a>
+                    } @else {
+                      {{ torrent.source | torrentSource }}
+                    }
+                    @if (toDate(torrent.time); as date) {
+                      <span> · {{ date | date: 'd. M. y' }}</span>
+                    }
+                  </p>
+                </td>
+                <td class="text-right text-soft tabular-nums max-lg:mt-2 max-lg:mr-4 max-lg:text-sm">
+                  {{ torrent.size }}
+                </td>
+                <td
+                  class="text-right font-medium tabular-nums max-lg:mt-2 max-lg:mr-4 max-lg:text-sm"
+                  [class]="seedColor(torrent.seeds)"
+                >
+                  {{ displaySePe(torrent.seeds) }}<span class="lg:hidden"> seeds</span>
+                </td>
+                <td class="text-right text-soft tabular-nums max-lg:mt-2 max-lg:text-sm">
+                  {{ displaySePe(torrent.peers) }}<span class="lg:hidden"> peers</span>
+                </td>
+                <td class="max-lg:mt-3 max-lg:w-full">
+                  <div class="flex justify-end gap-1 max-lg:justify-start">
+                    <button
+                      type="button"
+                      uiButton="quiet"
+                      class="h-9! gap-1.5! rounded-lg! px-2.5! text-sm! max-lg:bg-white/8"
+                      title="Kopiraj magnet link"
+                      (click)="copy(torrent.url)"
+                    >
+                      @if (copiedUrl() === torrent.url) {
+                        <app-icon name="check" class="size-4.5 text-good" />Kopirano
+                      } @else {
+                        <app-icon name="magnet" class="size-4.5" />Magnet
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      uiButton="secondary"
+                      class="h-9! gap-1.5! rounded-lg! px-3! text-sm! group-hover:bg-brand group-hover:text-white"
+                      title="Prenesi .torrent datoteko"
+                      [attr.aria-busy]="downloadingUrl() === torrent.url"
+                      (click)="download(torrent.url, torrent.title)"
+                    >
+                      @if (downloadingUrl() === torrent.url) {
+                        <app-loading-spinner />
+                      } @else {
+                        <app-icon name="download" class="size-4.5" />
+                      }
+                      Potegni me
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  }
+</div>
 
-@if (missingQuery) {
-  <div class="no-results mb-4">
-    <h3>Vnesite izraz za iskanje</h3>
-  </div>
-}
+<app-search-help class="mt-14 block" [open]="!query()" />

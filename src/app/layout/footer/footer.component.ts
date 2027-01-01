@@ -1,53 +1,17 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { ApplicationDataService } from '@core/services/application-data/application-data.service';
-import { AuthService } from '@features/auth/services/auth/auth.service';
-import { UserService } from '@features/user/services/user/user.service';
-import { UserModel } from '@models/user.interface';
+import { TokenService } from '@core/services/token/token.service';
+import { LogoComponent } from '@shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-footer',
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss'],
-  imports: [RouterLink],
-  standalone: true
+  imports: [RouterLink, LogoComponent],
+  // With the bottom tab bar on screen, its links live in the user menu instead
+  host: { '[class]': "isLoggedIn() ? 'max-md:hidden' : ''" }
 })
-export class FooterComponent implements OnInit, OnDestroy {
-  private readonly authService = inject(AuthService);
-  private readonly applicationDataService = inject(ApplicationDataService);
-  private readonly userService = inject(UserService);
-  private readonly router = inject(Router);
-
-  protected user: UserModel | undefined;
-  protected isAdmin: boolean = false;
-
-  private userSubscription = new Subscription();
-
-  public ngOnInit(): void {
-    this.userSubscription = this.applicationDataService.user$.subscribe((user) => {
-      this.user = user;
-    });
-
-    this.isAdmin = this.userService.isAdminLogged();
-  }
-
-  public ngOnDestroy(): void {
-    this.userSubscription.unsubscribe();
-  }
-
-  protected exploreClick(section: string | null) {
-    if (!section) {
-      this.router.navigate(['/explore']);
-    }
-    let queryParams = {
-      s: section
-    };
-    this.router.navigate(['/explore'], { queryParams: queryParams });
-  }
-
-  protected logout() {
-    this.authService.logout().subscribe();
-  }
+export class FooterComponent {
+  private readonly tokenService = inject(TokenService);
+  protected readonly isLoggedIn = computed(() => this.tokenService.tokenExists());
 }

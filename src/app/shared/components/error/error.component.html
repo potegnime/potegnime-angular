@@ -1,8 +1,5 @@
-<div class="error-container">
-  <h1>{{ errorCode }}</h1>
-  <p>
-    {{ errorMessage }}
-    <br />
-    <a routerLink="/">Nazaj na prvo</a>
-  </p>
-</div>
+<section class="flex flex-col items-start pt-16 sm:pt-28">
+  <h1 class="text-7xl font-semibold tracking-tighter sm:text-9xl">{{ errorCode() }}</h1>
+  <p class="mt-4 text-xl text-soft">{{ errorMessage() }}</p>
+  <a uiButton routerLink="/" class="mt-8">Nazaj na prvo</a>
+</section>

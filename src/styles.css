@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: oklch(0.155 0.012 300);
+  --color-surface: oklch(0.2 0.014 300);
+  --color-raised: oklch(0.25 0.016 300);
+  --color-line: oklch(1 0 0 / 0.1);
+
+  --color-ink: oklch(0.97 0.004 300);
+  --color-soft: oklch(0.79 0.012 300);
+  --color-faint: oklch(0.66 0.014 300);
+
+  --color-brand: oklch(0.53 0.27 300);
+  --color-brand-bright: oklch(0.59 0.26 301);
+  --color-accent: oklch(0.73 0.18 304);
+
+  --color-good: oklch(0.82 0.16 155);
+  --color-warn: oklch(0.83 0.14 82);
+  --color-bad: oklch(0.72 0.17 22);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-shake: shake 0.3s ease-in-out;
+  @keyframes shake {
+    25% {
+      transform: translateX(-4px);
+    }
+    75% {
+      transform: translateX(4px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth bg-ground font-sans text-ink antialiased caret-accent scheme-dark motion-reduce:scroll-auto;
+  }
+
+  ::selection {
+    @apply bg-brand text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    @apply cursor-pointer;
+  }
+}
+
+/* Colours for the typography plugin, used as `prose prose-potegni` */
+@utility prose-potegni {
+  --tw-prose-body: var(--color-soft);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-faint);
+  --tw-prose-bullets: var(--color-faint);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-code: var(--color-ink);
+}

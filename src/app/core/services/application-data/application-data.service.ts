@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseHttpService } from '@core/services/base-http/base-http.service';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { ApplicationData } from '@models/application-data.interface';
@@ -13,6 +14,7 @@ export class ApplicationDataService extends BaseHttpService {
 
   public applicationData$ = this.applicationDataSubject.asObservable();
   public user$ = this.userSubject.asObservable();
+  public readonly user = toSignal(this.userSubject, { requireSync: true });
 
   public fetchApplicationData(): Observable<ApplicationData> {
     return this.getJson<ApplicationData>('application').pipe(

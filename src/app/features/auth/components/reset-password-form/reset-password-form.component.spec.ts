@@ -8,7 +8,7 @@ describe('ResetPasswordFormComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ResetPasswordFormComponent]
+      imports: [ResetPasswordFormComponent]
     });
     fixture = TestBed.createComponent(ResetPasswordFormComponent);
     component = fixture.componentInstance;

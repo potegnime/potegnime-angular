@@ -8,7 +8,7 @@ describe('RegisterFormComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [RegisterFormComponent]
+      imports: [RegisterFormComponent]
     });
     fixture = TestBed.createComponent(RegisterFormComponent);
     component = fixture.componentInstance;
