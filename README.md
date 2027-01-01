@@ -1,6 +1,8 @@
-# [potegni.me](https://potegni.me) frontend
+# potegni.me frontend
 
-To learn more about the project, visit [GitHub organization](https://github.com/potegnime)
+Website of potegni.me: torrent search, explore pages and a watchlist. To learn more about the project, visit [GitHub organization](https://github.com/potegnime)
+
+![Home page of potegni.me](https://raw.githubusercontent.com/potegnime/.github/main/images/home.jpg)
 
 ## Overview
 
@@ -9,6 +11,16 @@ To learn more about the project, visit [GitHub organization](https://github.com/
 - **Icons:** Phosphor, as inline SVG (`src/app/shared/components/icon`)
 - **Font:** Onest, self-hosted
 - **Tests:** Vitest
+
+Search, downloads and explore work without an account. Login and registration are a popup over the current page (`AuthDialogService`). Only the watchlist, profiles, settings and admin pages need a login.
+
+| Folder in `src/app` | Contents |
+| --- | --- |
+| `core` | Guards, interceptor, app-wide services |
+| `features` | One folder per page or area: `home`, `search`, `recommend` (explore), `watchlist`, `auth`, `user`, `sudo` (settings and admin), `about` |
+| `layout` | Header, navigation, footer |
+| `shared` | Components, directives and helpers used by several features |
+| `models` | Types of API responses |
 
 ## Development
 
@@ -21,19 +33,21 @@ Running the app:
 ```
 npm install
 
-# development
+# with local APIs
 npm run dev
 
-# production
+# with production settings (the live APIs reject requests from localhost)
 npm start
 
 # tests
 npm test
 ```
 
-Browser opens in http://localhost:4200
+App runs on http://localhost:4200
 
-Note: environment is set in `src/environment.ts` with the `production` boolean, which uses the correct backend endpoints from `src/assets/config.json`.
+`npm run dev` needs [potegnime-api](https://github.com/potegnime/potegnime-api) on port 5194 and [potegnime-scraper](https://github.com/potegnime/potegnime-scraper) on port 1337.
+
+Both commands write the `production` boolean in `src/environment.ts`, which picks the endpoints from `src/assets/config.json`. **Set it back to `true` before committing**, because the deployed site uses the committed value.
 
 ## Development guidelines
 
@@ -41,10 +55,12 @@ Note: environment is set in `src/environment.ts` with the `production` boolean, 
 - Use `npm run format` to format project, or `npm run format:check` to check formatting
 - Use @ import syntax defined in `tsconfig.json`
 - Blank line between Angular and app imports
+- Use the shared design tokens, `uiButton`, `uiField` and `uiSelect` instead of new styles. UI texts are in Slovenian
 
 ## Deployment
 
-App is deployed on [Cloudflare Pages](https://pages.cloudflare.com/) via the `npm run build:prod` command.<br>
+Every push to `main` is built with `npm run build:prod` and deployed to [Cloudflare Pages](https://pages.cloudflare.com/). Deploy API changes first if the frontend depends on them.
+
 If you want to try out the production build locally:
 
 ```
@@ -54,3 +70,7 @@ http-server
 ```
 
 App will open on http://127.0.0.1:8080/
+
+## License
+
+GNU General Public License v3, see [LICENSE](./LICENSE).
