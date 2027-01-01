@@ -105,9 +105,9 @@
                       uiButton="quiet"
                       class="h-9! gap-1.5! rounded-lg! px-2.5! text-sm! max-lg:bg-white/8"
                       title="Kopiraj magnet link"
-                      (click)="copy(torrent.url)"
+                      (click)="copy(torrent)"
                     >
-                      @if (copiedUrl() === torrent.url) {
+                      @if (copied() === torrent) {
                         <app-icon name="check" class="size-4.5 text-good" />Kopirano
                       } @else {
                         <app-icon name="magnet" class="size-4.5" />Magnet
@@ -118,10 +118,10 @@
                       uiButton="secondary"
                       class="h-9! gap-1.5! rounded-lg! px-3! text-sm!"
                       title="Prenesi .torrent datoteko"
-                      [attr.aria-busy]="downloadingUrl() === torrent.url"
-                      (click)="download(torrent.url, torrent.title)"
+                      [attr.aria-busy]="downloading() === torrent"
+                      (click)="download(torrent)"
                     >
-                      @if (downloadingUrl() === torrent.url) {
+                      @if (downloading() === torrent) {
                         <app-loading-spinner />
                       } @else {
                         <app-icon name="download" class="size-4.5" />

@@ -92,8 +92,9 @@ export class SearchResultsComponent {
     return `${count} ${plural(count, 'rezultat', 'rezultata', 'rezultati', 'rezultatov')}`;
   });
 
-  protected readonly copiedUrl = signal<string | null>(null);
-  protected readonly downloadingUrl = signal<string | null>(null);
+  // The row and not its link: several rows can have the same magnet link
+  protected readonly copied = signal<Torrent | null>(null);
+  protected readonly downloading = signal<Torrent | null>(null);
   protected readonly skeleton = Array.from({ length: 8 }, (_, i) => i);
   protected readonly columns: { id: SortColumn; label: string; class: string }[] = [
     { id: 'name', label: 'Datoteka', class: 'text-left' },
@@ -159,31 +160,31 @@ export class SearchResultsComponent {
     return isNaN(date.getTime()) ? null : date;
   }
 
-  protected async copy(torrentUrl: string): Promise<void> {
+  protected async copy(torrent: Torrent): Promise<void> {
     try {
-      await navigator.clipboard.writeText(torrentUrl);
+      await navigator.clipboard.writeText(torrent.url);
     } catch {
       this.toastService.showError('Kopiranje magnet linka ni uspelo');
       return;
     }
-    this.copiedUrl.set(torrentUrl);
+    this.copied.set(torrent);
     setTimeout(() => {
-      if (this.copiedUrl() === torrentUrl) this.copiedUrl.set(null);
+      if (this.copied() === torrent) this.copied.set(null);
     }, 1500);
   }
 
-  protected download(magnetLink: string, fileName: string): void {
-    if (this.downloadingUrl()) return;
-    this.downloadingUrl.set(magnetLink);
+  protected download(torrent: Torrent): void {
+    if (this.downloading()) return;
+    this.downloading.set(torrent);
     this.torrentFileDownloadService
-      .downloadTorrentFile(magnetLink)
-      .pipe(finalize(() => this.downloadingUrl.set(null)))
+      .downloadTorrentFile(torrent.url)
+      .pipe(finalize(() => this.downloading.set(null)))
       .subscribe({
         next: (blob) => {
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${fileName}.torrent`;
+          a.download = `${torrent.title}.torrent`;
           a.click();
           window.URL.revokeObjectURL(url);
         },
