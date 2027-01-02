@@ -254,7 +254,13 @@ export class TitlePageComponent {
   }
 
   private setParams(queryParams: Record<string, string | null>): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+      // Still the same page, so it stays where it is
+      scroll: 'manual'
+    });
   }
 
   private toErrorState(error: HttpErrorResponse): TorrentState {

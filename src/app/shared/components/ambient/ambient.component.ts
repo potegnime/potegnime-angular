@@ -7,11 +7,14 @@ import { tmdbImage } from '@shared/helpers/tmdb-image';
   selector: 'app-ambient',
   template: `
     @for (layer of layers(); track layer) {
+      <!-- Fades in only once the picture is here, otherwise it would show up in the middle of the fade -->
       <img
+        #img
+        (load)="img.dataset['ready'] = ''"
         [src]="image(layer, 'w92')"
         alt=""
-        class="absolute inset-0 size-full scale-125 object-cover blur-3xl brightness-60 saturate-150 transition-opacity duration-1000 ease-out motion-reduce:transition-none starting:opacity-0"
-        [class]="layer === ambient.poster() ? 'opacity-75' : 'opacity-0'"
+        class="absolute inset-0 size-full scale-125 object-cover opacity-0 blur-3xl brightness-60 saturate-150 transition-opacity duration-1000 ease-out motion-reduce:transition-none"
+        [class]="layer === ambient.poster() ? 'data-ready:opacity-75' : ''"
       />
     }
   `,
@@ -25,12 +28,16 @@ export class AmbientComponent {
   protected readonly ambient = inject(AmbientService);
   protected readonly image = tmdbImage;
 
-  // The previous poster stays in the DOM long enough to fade out under the new one
+  // The previous poster stays in the DOM long enough to fade out while the new one fades in.
+  // It also keeps its place: an element that moves loses its transition and would disappear at once.
   protected readonly layers = linkedSignal<string | null, string[]>({
     source: this.ambient.poster,
     computation: (poster, previous) => {
-      const last = previous?.source;
-      return [...new Set([last, poster])].filter((layer): layer is string => !!layer);
+      const layers = previous?.value ?? [];
+      if (!poster || layers.includes(poster)) return layers;
+      if (layers.length < 2) return [...layers, poster];
+      const unused = layers.findIndex((layer) => layer !== previous?.source);
+      return layers.with(unused, poster);
     }
   });
 }

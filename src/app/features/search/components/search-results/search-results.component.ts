@@ -134,7 +134,9 @@ export class SearchResultsComponent {
       relativeTo: this.route,
       queryParams: { ...queryParams, page: null },
       queryParamsHandling: 'merge',
-      replaceUrl: true
+      replaceUrl: true,
+      // Still the same page, so it stays where it is
+      scroll: 'manual'
     });
   }
 

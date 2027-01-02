@@ -153,6 +153,11 @@
     background-color: oklch(1 0 0 / 0.08);
   }
 
+  /* The background above already shows the focused option */
+  .ui-select option:focus-visible {
+    outline: none;
+  }
+
   .ui-select option:checked {
     font-weight: 600;
   }
